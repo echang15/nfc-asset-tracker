@@ -1,45 +1,53 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Settings{% endblock %}
 
 {% block content %}
-<h1>Settings</h1>
-{% include "admin/_settings_nav.html" %}
-<div class="grid grid-2">
-<div class="card">
-  <h2>General</h2>
-  <form method="post" class="stacked">
-    {{ m.csrf() }}
-    <label>Organisation name</label><input type="text" name="org_name" value="{{ s.org_name }}">
-    <label>Default loan period (days) <span class="help">0 = no due date. Categories can override this.</span></label>
-    <input type="number" name="default_loan_days" min="0" value="{{ s.default_loan_days }}">
-    <label>Scan station auto sign-out (seconds) <span class="help">0 = never</span></label>
-    <input type="number" name="kiosk_idle_seconds" min="0" value="{{ s.kiosk_idle_seconds }}">
-    <label class="checkbox"><input type="checkbox" name="allow_badge_login" value="1" {{ 'checked' if s.allow_badge_login == '1' }}> Allow sign-in by tapping a badge</label>
-    <label class="checkbox"><input type="checkbox" name="users_can_return_others" value="1" {{ 'checked' if s.users_can_return_others == '1' }}> Users may check in items held by someone else (e.g. returns drop-off)</label>
-    <p><button class="btn primary" type="submit">Save settings</button></p>
-  </form>
+{% call ui.page_header("Settings") %}{% endcall %}
+<div class="card mb-3">
+  <div class="card-header">{% include "admin/_settings_nav.html" %}</div>
 </div>
+<div class="row row-cards">
+<div class="col-lg-6">
+<form method="post" class="card">
+  <div class="card-header"><h3 class="card-title">General</h3></div>
+  <div class="card-body">
+    {{ ui.csrf() }}
+    {{ forms.field("Organisation name", "org_name", s.org_name) }}
+    {{ forms.field("Default loan period (days)", "default_loan_days", s.default_loan_days, type="number", help="0 = no due date. Categories can override this.", attrs='min="0"') }}
+    {{ forms.field("Scan station auto sign-out (seconds)", "kiosk_idle_seconds", s.kiosk_idle_seconds, type="number", help="0 = never", attrs='min="0"') }}
+    <div class="mb-3"><label class="form-check"><input class="form-check-input" type="checkbox" name="allow_badge_login" value="1" {{ 'checked' if s.allow_badge_login == '1' }}><span class="form-check-label">Allow sign-in by tapping a badge</span></label></div>
+    <div class="mb-3"><label class="form-check"><input class="form-check-input" type="checkbox" name="users_can_return_others" value="1" {{ 'checked' if s.users_can_return_others == '1' }}><span class="form-check-label">Users may check in items held by someone else (e.g. returns drop-off)</span></label></div>
+  </div>
+  <div class="card-footer"><button class="btn btn-primary" type="submit">Save settings</button></div>
+</form>
+</div>
+<div class="col-lg-6">
 <div class="card">
-  <h2>NFC reader setup</h2>
-  <p><span class="reader-status" id="reader-status"><span class="dot"></span><span data-text>Checking reader bridge…</span></span></p>
+  <div class="card-header"><h3 class="card-title">NFC reader setup</h3></div>
+  <div class="card-body">
+  <p id="reader-status"><span class="status-dot bg-secondary me-2" data-dot></span><span data-text>Checking reader bridge…</span></p>
   <p><strong>Keyboard-emulation (HID) readers</strong> work out of the box: open the <a href="{{ url_for('scan.scan_page') }}">scan station</a> and tap a tag.</p>
   <p><strong>PC/SC smart-card readers</strong> (2-in-1 CAC + NFC readers, ACR122U, ACR1252U…) need the reader bridge. Start the app with it:</p>
-  <pre class="mono small" style="background:#f4f6f9;padding:.75rem;border-radius:6px;overflow:auto">pip install -r requirements-reader.txt
+  <pre class="small bg-body-secondary p-3 rounded overflow-auto">pip install -r requirements-reader.txt
 python run.py --pcsc</pre>
-  <p class="small muted">Or run the bridge separately:</p>
-  <pre class="mono small" style="background:#f4f6f9;padding:.75rem;border-radius:6px;overflow:auto">python reader_bridge.py --url {{ request.host_url.rstrip('/') }} --key {{ s.reader_api_key }}</pre>
-  <label class="small muted">Reader API key</label>
-  <div class="input-group" style="margin:.3rem 0 1rem">
-    <input type="text" class="mono" readonly value="{{ s.reader_api_key }}" onclick="this.select()">
+  <p class="small text-secondary">Or run the bridge separately:</p>
+  <pre class="small bg-body-secondary p-3 rounded overflow-auto">python reader_bridge.py --url {{ request.host_url.rstrip('/') }} --key {{ s.reader_api_key }}</pre>
+  <label class="form-label text-secondary">Reader API key</label>
+  <div class="mb-3">
+    <input type="text" class="form-control font-monospace" readonly value="{{ s.reader_api_key }}" onclick="this.select()">
   </div>
   <form method="post" onsubmit="return confirm('Regenerate the key? Running bridges will stop working until updated.')">
-    {{ m.csrf() }}<button class="btn danger" name="action" value="regenerate_key">Regenerate key</button>
+    {{ ui.csrf() }}<button class="btn btn-outline-danger" name="action" value="regenerate_key">Regenerate key</button>
   </form>
-  <h3>Test a tag</h3>
-  <p class="small muted">Click the field and tap a tag to see the UID the app receives.</p>
-  <div class="input-group"><input type="text" id="test_uid" class="mono" data-nfc-field placeholder="Tap a tag…"><button class="btn" data-scan-into="#test_uid" data-scan-text="#test_text">Read via bridge</button></div>
-  <p class="small" id="test_text"></p>
+  <h4 class="mt-4">Test a tag</h4>
+  <p class="small text-secondary">Click the field and tap a tag to see the UID the app receives.</p>
+  <div class="input-group"><input type="text" id="test_uid" class="form-control font-monospace" data-nfc-field placeholder="Tap a tag…"><button class="btn" type="button" data-scan-into="#test_uid" data-scan-text="#test_text">Read via bridge</button></div>
+  <p class="small mt-2" id="test_text"></p>
+  </div>
+</div>
 </div>
 </div>
 {% endblock %}
@@ -49,7 +57,10 @@ python run.py --pcsc</pre>
   const el = document.getElementById("reader-status");
   try {
     const r = await (await fetch("{{ url_for('tags.reader_status') }}")).json();
-    el.classList.toggle("on", r.connected);
+    const dot = el.querySelector("[data-dot]");
+    dot.classList.toggle("bg-green", !!r.connected);
+    dot.classList.toggle("status-dot-animated", !!r.connected);
+    dot.classList.toggle("bg-secondary", !r.connected);
     el.querySelector("[data-text]").textContent = r.connected
       ? "Reader bridge connected: " + (r.readers.join(", ") || "reader")
       : "Reader bridge not running (only needed for smart-card/PC-SC readers and for programming tags)";

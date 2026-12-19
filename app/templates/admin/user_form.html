@@ -1,59 +1,76 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}{{ 'Edit user' if user.id else 'New user' }}{% endblock %}
 {% block content %}
-<div class="page-head">
-  <h1>{{ user.full_name if user.id else 'New user' }}</h1>
+{% set f = request.form %}
+{% call ui.page_header(user.full_name if user.id else 'New user') %}
   {% if user.id and user.id != current_user.id %}
-  <div class="actions">
-    <form method="post" action="{{ url_for('admin.user_delete', user_id=user.id) }}" onsubmit="return confirm('Delete this user? Users with history cannot be deleted - deactivate them instead.')">
-      {{ m.csrf() }}<button class="btn danger" type="submit">Delete</button>
-    </form>
-  </div>
-  {% endif %}
-</div>
-<div class="grid grid-2">
-<div class="card">
-  <form method="post" class="stacked" autocomplete="off">
-    {{ m.csrf() }}
-    <div class="form-grid">
-      <div><label>Full name *</label><input type="text" name="full_name" value="{{ request.form.full_name or user.full_name or '' }}" required></div>
-      <div><label>Username *</label><input type="text" name="username" value="{{ request.form.username or user.username or '' }}" required></div>
-      <div><label>Email</label><input type="email" name="email" value="{{ request.form.email or user.email or '' }}"></div>
-      <div><label>Department</label><input type="text" name="department" value="{{ request.form.department or user.department or '' }}"></div>
-      <div><label>Role</label>
-        <select name="role">{% for r in roles %}<option value="{{ r }}" {{ 'selected' if (request.form.role or user.role) == r }}>{{ r|humanize }}</option>{% endfor %}</select>
-      </div>
-      <div><label>{{ 'Reset password' if user.id else 'Password' }} <span class="help">{{ '(leave blank to keep)' if user.id else '(optional for badge-only users)' }}</span></label>
-        <input type="password" name="password" autocomplete="new-password" minlength="8"></div>
-    </div>
-    <label>Badge NFC UID <span class="help">"Scan badge" links an existing badge; "Program new badge" writes this user's ID onto a blank NFC tag/card and links it{% if not user.id %} (available after saving){% endif %}.</span></label>
-    <div class="input-group">
-      <input type="text" name="badge_uid" id="badge_uid" class="mono" data-nfc-field value="{{ request.form.badge_uid or user.badge_uid or '' }}" placeholder="e.g. 04A23B9C">
-      <button class="btn" data-scan-into="#badge_uid">Scan badge</button>
-      {% if user.id %}<button class="btn" type="button" data-program-tag="user" data-id="{{ user.id }}" data-label="{{ user.full_name }}">Program new badge</button>{% endif %}
-    </div>
-    <label class="checkbox"><input type="checkbox" name="is_active" value="1" {{ 'checked' if (user.is_active_flag if not request.form else request.form.is_active) }}> Account active</label>
-    <p><button class="btn primary" type="submit">Save</button> <a class="btn" href="{{ url_for('admin.users') }}">Cancel</a></p>
+  <form method="post" action="{{ url_for('admin.user_delete', user_id=user.id) }}" class="d-inline" onsubmit="return confirm('Delete this user? Users with history cannot be deleted - deactivate them instead.')">
+    {{ ui.csrf() }}<button class="btn btn-outline-danger" type="submit"><i class="ti ti-trash icon"></i>Delete</button>
   </form>
+  {% endif %}
+{% endcall %}
+<div class="row row-cards">
+<div class="col-lg-{{ 7 if user.id else 12 }}">
+<form method="post" autocomplete="off" class="card">
+  <div class="card-body">
+    {{ ui.csrf() }}
+    <div class="row">
+      <div class="col-md-6">{{ forms.field("Full name", "full_name", f.full_name or user.full_name or '', required=True) }}</div>
+      <div class="col-md-6">{{ forms.field("Username", "username", f.username or user.username or '', required=True) }}</div>
+      <div class="col-md-6">{{ forms.field("Email", "email", f.email or user.email or '', type="email") }}</div>
+      <div class="col-md-6">{{ forms.field("Department", "department", f.department or user.department or '') }}</div>
+      <div class="col-md-6">
+        {% set role_opts = [] %}{% for r in roles %}{% set _ = role_opts.append((r, r|humanize)) %}{% endfor %}
+        {{ forms.select_field("Role", "role", role_opts, selected=(f.role or user.role)) }}
+      </div>
+      <div class="col-md-6">{{ forms.field('Reset password' if user.id else 'Password', "password", "", type="password", help=('(leave blank to keep)' if user.id else '(optional for badge-only users)'), attrs='autocomplete="new-password" minlength="8"') }}</div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="badge_uid">Badge NFC UID</label>
+      <div class="input-group">
+        <input type="text" name="badge_uid" id="badge_uid" class="form-control font-monospace" data-nfc-field value="{{ f.badge_uid or user.badge_uid or '' }}" placeholder="e.g. 04A23B9C">
+        <button class="btn" type="button" data-scan-into="#badge_uid">Scan badge</button>
+        {% if user.id %}<button class="btn" type="button" data-program-tag="user" data-id="{{ user.id }}" data-label="{{ user.full_name }}">Program new badge</button>{% endif %}
+      </div>
+      <small class="form-hint">"Scan badge" links an existing badge; "Program new badge" writes this user's ID onto a blank NFC tag/card and links it{% if not user.id %} (available after saving){% endif %}.</small>
+    </div>
+    <div class="mb-3">
+      <label class="form-check">
+        <input class="form-check-input" type="checkbox" name="is_active" value="1" {{ 'checked' if (user.is_active_flag if not request.form else request.form.is_active) }}>
+        <span class="form-check-label">Account active</span>
+      </label>
+    </div>
+  </div>
+  <div class="card-footer d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a class="btn btn-ghost-secondary ms-auto" href="{{ url_for('admin.users') }}">Cancel</a>
+  </div>
+</form>
 </div>
 {% if user.id %}
-<div class="card">
-  <h2>Currently holding ({{ held|length }})</h2>
-  {% if held %}<ul>{% for a in held %}<li><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a> {{ a.name }} {% if a.is_overdue %}<span class="badge overdue">Overdue</span>{% endif %}</li>{% endfor %}</ul>
-  {% else %}<p class="empty">Nothing checked out.</p>{% endif %}
-  <dl class="props small">
-    <dt>Created</dt><dd>{{ user.created_at|dt }}</dd>
-    <dt>Last sign-in</dt><dd>{{ user.last_login_at|dt if user.last_login_at else 'Never' }}</dd>
-  </dl>
+<div class="col-lg-5">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Currently holding ({{ held|length }})</h3></div>
+    <div class="card-body">
+      {% if held %}<ul class="list-unstyled">{% for a in held %}<li><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a> {{ a.name }} {% if a.is_overdue %}{{ ui.badge("Overdue", "red") }}{% endif %}</li>{% endfor %}</ul>
+      {% else %}<p class="text-secondary">Nothing checked out.</p>{% endif %}
+      <dl class="row small mb-0">
+        <dt class="col-5">Created</dt><dd class="col-7">{{ user.created_at|dt }}</dd>
+        <dt class="col-5">Last sign-in</dt><dd class="col-7">{{ user.last_login_at|dt if user.last_login_at else 'Never' }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+<div class="col-12">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Recent activity</h3></div>
+    {{ tables.tx_table(history, show_user=False) }}
+    <div class="card-footer"><a href="{{ url_for('reports.history', user=user.id) }}">Full history &rarr;</a></div>
+  </div>
 </div>
 {% endif %}
 </div>
-{% if user.id %}
-<div class="card">
-  <h2>Recent activity</h2>
-  {{ m.tx_table(history, show_user=False) }}
-  <a href="{{ url_for('reports.history', user=user.id) }}">Full history &rarr;</a>
-</div>
-{% endif %}
 {% endblock %}

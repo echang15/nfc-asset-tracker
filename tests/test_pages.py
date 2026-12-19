@@ -69,3 +69,10 @@ def test_dashboard_stats(admin_client):
     html = admin_client.get("/dashboard").get_data(as_text=True)
     assert html.count('class="card card-sm') >= 4
     assert "datagrid" in admin_client.get("/assets/1").get_data(as_text=True)
+
+@pytest.mark.parametrize("url", ["/admin/assets", "/admin/users", "/admin/audit"])
+def test_list_pages_use_card_table(admin_client, url):
+    assert "card-table" in admin_client.get(url).get_data(as_text=True)
+
+def test_settings_tabs(admin_client):
+    assert "nav-tabs" in admin_client.get("/admin/settings").get_data(as_text=True)

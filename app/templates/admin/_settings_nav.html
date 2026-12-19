@@ -1,5 +1,5 @@
-<div class="actions" style="margin-bottom:1rem">
+<ul class="nav nav-tabs card-header-tabs">
   {% for ep, label in [('admin.settings','General'),('admin.categories','Categories'),('admin.locations','Locations'),('admin.audit_log','Audit log')] %}
-  <a class="btn {{ 'primary' if request.endpoint == ep }}" href="{{ url_for(ep) }}">{{ label }}</a>
+  <li class="nav-item"><a class="nav-link{{ ' active' if request.endpoint == ep }}" href="{{ url_for(ep) }}">{{ label }}</a></li>
   {% endfor %}
-</div>
+</ul>

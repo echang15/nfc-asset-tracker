@@ -114,7 +114,7 @@
     if (res.status === "done") {
       done++; NFC.beep(true);
       cell.innerHTML = `<span class="badge bg-green-lt">Programmed</span>`; progress();
-      r.querySelector(".mono").textContent = res.uid;
+      r.querySelector(".font-monospace").textContent = res.uid;
       r.querySelector(".pick").checked = false;
       setIcon("ti ti-circle-check text-green"); title.textContent = `${r.dataset.tag} done – remove the tag`;
       setTimeout(next, 1300);

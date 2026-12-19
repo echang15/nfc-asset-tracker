@@ -32,3 +32,26 @@ def test_no_external_assets(admin_client, url):
                                   "vendor/tabler-icons/fonts/tabler-icons.woff2"])
 def test_vendored_assets_served(client, path):
     assert client.get(f"/static/{path}").status_code == 200
+
+
+def test_admin_sidebar(admin_client):
+    html = admin_client.get("/dashboard").get_data(as_text=True)
+    assert "navbar-vertical" in html and "tabler.min.css" in html
+    for label in ["Scan", "My items", "Dashboard", "Assets", "Users", "Reports", "Settings"]:
+        assert f">{label}<" in html
+
+
+def test_user_sidebar_limited(alice_client):
+    html = alice_client.get("/scan").get_data(as_text=True)
+    assert ">Scan<" in html and ">My items<" in html and ">Dashboard<" not in html and ">Settings<" not in html
+
+
+def test_login_single_page(client):
+    html = client.get("/login").get_data(as_text=True)
+    assert "page-center" in html and "navbar-vertical" not in html
+
+
+def test_program_modal_hooks(admin_client):
+    html = admin_client.get("/dashboard").get_data(as_text=True)
+    for hook in ['id="program-dialog"', "data-icon", "data-title", "data-msg", "data-cancel", "data-close"]:
+        assert hook in html

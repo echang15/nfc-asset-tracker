@@ -1,34 +1,31 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% set single_page = true %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
 {% block title %}Sign in{% endblock %}
 {% block content %}
-<div class="auth-wrap">
-  <h1 style="text-align:center">{{ org_name }}</h1>
-  <div class="card">
+{% call ui.card() %}
     {% if badge_login %}
     <form method="post" id="badge-form">
-      {{ m.csrf() }}
+      {{ ui.csrf() }}
       <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
-      <div class="scan-zone ready" style="padding:1.5rem">
-        <div class="icon">📶</div>
+      <div class="scan-zone ready text-center" style="padding:1.5rem">
+        <div class="icon">{{ ui.icon('nfc', 'display-4') }}</div>
         <h2>Tap your badge</h2>
-        <p class="muted small">Hold your ID badge against the NFC reader.</p>
-        <input type="password" name="badge_uid" id="badge_uid" autocomplete="off" placeholder="Waiting for badge…" autofocus>
+        <p class="text-secondary small">Hold your ID badge against the NFC reader.</p>
+        <input class="form-control" type="password" name="badge_uid" id="badge_uid" autocomplete="off" placeholder="Waiting for badge…" autofocus>
       </div>
     </form>
-    <div class="divider">— or sign in with a password —</div>
+    <div class="hr-text">or sign in with a password</div>
     {% endif %}
-    <form method="post" class="stacked">
-      {{ m.csrf() }}
+    <form method="post">
+      {{ ui.csrf() }}
       <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
-      <label for="username">Username</label>
-      <input type="text" name="username" id="username" autocomplete="username" {% if not badge_login %}autofocus{% endif %}>
-      <label for="password">Password</label>
-      <input type="password" name="password" id="password" autocomplete="current-password">
-      <p><button class="btn primary" type="submit" style="width:100%">Sign in</button></p>
+      {{ forms.field("Username", "username", attrs='autocomplete="username"' ~ ('' if badge_login else ' autofocus')) }}
+      {{ forms.field("Password", "password", type="password", attrs='autocomplete="current-password"') }}
+      <div class="form-footer">{{ ui.button("Sign in", type="submit", attrs='style="width:100%"') }}</div>
     </form>
-  </div>
-</div>
+{% endcall %}
 {% endblock %}
 {% block scripts %}
 {% if badge_login %}

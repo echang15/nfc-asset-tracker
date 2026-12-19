@@ -172,30 +172,36 @@
     title.textContent = `Program NFC tag for ${label}`;
     icon.textContent = "\uD83D\uDCF6";
     msg.innerHTML = "Preparing\u2026";
-    dlg.className = "modal show";
+    const content = dlg.querySelector(".modal-content");
+    content.classList.remove("ok", "err");
+    const modal = bootstrap.Modal.getOrCreateInstance(dlg, { backdrop: "static", keyboard: false });
+    modal.show();
     closeBtn.hidden = true; cancelBtn.hidden = false;
     const p = programTag(kind, id, (job) => {
       if (job.status === "pending") {
         msg.innerHTML = `<strong>Place a blank NFC tag on the reader now.</strong><br>` +
           `It will be written with <code>${escapeHtml(job.text)}</code> and linked automatically.` +
-          (job.bridge ? "" : `<div class="flash-msg warning" style="margin-top:.75rem">The reader bridge has not been seen recently. ` +
+          (job.bridge ? "" : `<div class="alert alert-warning mt-3">The reader bridge has not been seen recently. ` +
            `Start the app with <code>--pcsc</code> (the start scripts do this) and make sure the reader is plugged in.</div>`);
       } else if (job.status === "writing") {
         msg.innerHTML = "<strong>Writing\u2026 keep the tag on the reader.</strong>";
       }
     });
     cancelBtn.onclick = () => p.cancel();
-    const finish = () => { dlg.className = "modal"; };
+    const finish = () => {
+      modal.hide();
+      document.getElementById("scan-input")?.focus();
+    };
     p.then((job) => {
       cancelBtn.hidden = true; closeBtn.hidden = false;
       if (job.status === "done") {
-        beep(true); icon.textContent = "\u2705"; dlg.classList.add("ok");
+        beep(true); icon.textContent = "\u2705"; content.classList.add("ok");
         msg.textContent = job.message + " You can remove the tag.";
         closeBtn.onclick = () => window.location.reload();
       } else if (job.status === "cancelled") {
         finish();
       } else {
-        beep(false); icon.textContent = "\u26A0\uFE0F"; dlg.classList.add("err");
+        beep(false); icon.textContent = "\u26A0\uFE0F"; content.classList.add("err");
         msg.textContent = job.message || "Programming failed.";
         closeBtn.onclick = finish;
       }

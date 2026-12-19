@@ -1,24 +1,26 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}My items{% endblock %}
 {% block content %}
-<h1>My items</h1>
-<div class="card">
-  <h2>Currently checked out to you</h2>
+{{ ui.page_header("My items") }}
+<div class="card mb-3">
+  <div class="card-header"><h3 class="card-title">Currently checked out to you</h3></div>
   {% if items %}
-  <div class="table-wrap"><table>
-    <thead><tr><th>Asset</th><th>Category</th><th>Checked out</th><th>Due</th></tr></thead>
-    <tbody>{% for a in items %}<tr class="{{ 'overdue' if a.is_overdue }}">
+  {% call tables.data_table(["Asset", "Category", "Checked out", "Due"]) %}
+    {% for a in items %}<tr>
       <td><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a> {{ a.name }}</td>
       <td>{{ a.category.name if a.category else '' }}</td>
       <td class="small">{{ a.checked_out_at|dt }}</td>
-      <td class="small">{{ a.due_at|dt if a.due_at else '—' }} {% if a.is_overdue %}<span class="badge overdue">Overdue</span>{% endif %}</td>
-    </tr>{% endfor %}</tbody>
-  </table></div>
-  {% else %}<p class="empty">You have nothing checked out.</p>{% endif %}
+      <td class="small">{{ a.due_at|dt if a.due_at else '—' }} {% if a.is_overdue %}{{ ui.badge("Overdue", "red") }}{% endif %}</td>
+    </tr>{% endfor %}
+  {% endcall %}
+  {% else %}
+  <div class="card-body">{{ ui.empty_state("You have nothing checked out.", icon="package") }}</div>
+  {% endif %}
 </div>
 <div class="card">
-  <h2>Your history</h2>
-  {{ m.tx_table(history, show_user=False) }}
+  <div class="card-header"><h3 class="card-title">Your history</h3></div>
+  {{ tables.tx_table(history, show_user=False) }}
 </div>
 {% endblock %}

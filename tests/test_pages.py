@@ -63,3 +63,9 @@ def test_scan_page_structure(alice_client):
     assert "btn-group" in html  # mode switch as segmented control
     for id_ in ["scan-zone", "scan-result", "scan-log", "mine", "mode-text", "log-empty", "scan-form"]:
         assert f'id="{id_}"' in html
+
+
+def test_dashboard_stats(admin_client):
+    html = admin_client.get("/dashboard").get_data(as_text=True)
+    assert html.count('class="card card-sm') >= 4
+    assert "datagrid" in admin_client.get("/assets/1").get_data(as_text=True)

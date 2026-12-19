@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
-{% block title %}Import assets{% endblock %}
+{% block title %}Import equipment{% endblock %}
 {% block content %}
-<h1>Import assets from CSV</h1>
+<a class="back-link" href="{{ url_for('admin.assets') }}">&larr; All equipment</a>
+<h1>Import equipment from a spreadsheet</h1>
 <div class="card" style="max-width:760px">
-  <p>Upload a CSV file with a header row. <code>asset_tag</code> and <code>name</code> are required; rows whose
-    <code>asset_tag</code> already exists update that asset. Unknown categories and locations are created automatically.</p>
+  <p>Save your spreadsheet as a CSV file (in Excel: File → Save As → CSV) with a header row, then upload it. <code>asset_tag</code> and <code>name</code> are required; rows whose
+    <code>asset_tag</code> already exists update that item. Unknown categories and locations are created automatically.</p>
   <p class="small">Supported columns: {% for c in columns %}<code>{{ c }}</code>{{ ', ' if not loop.last }}{% endfor %}</p>
   <p class="small muted">Dates use YYYY-MM-DD. Condition is one of new, good, fair, poor, damaged.</p>
   <pre class="mono small" style="background:#f4f6f9;padding:.75rem;border-radius:6px;overflow:auto">asset_tag,name,nfc_uid,serial_number,category,location,purchase_date,purchase_cost

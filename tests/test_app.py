@@ -164,7 +164,7 @@ def test_admin_manual_checkout_checkin_and_delete_rules(admin_client, app):
         assert a.holder.username == "alice" and a.due_at.year in (2029, 2030)
     # Status can't be changed while checked out.
     r = admin_client.post("/admin/assets/2/edit", {"asset_tag": "A-2", "name": "Camera 1", "status": "lost"})
-    assert b"Check the asset in" in r.data
+    assert b"Return the equipment before changing its status" in r.data
     admin_client.post("/admin/assets/2/checkin", {"condition": "fair"})
     with app.app_context():
         a = asset("A-2")

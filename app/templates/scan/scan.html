@@ -1,47 +1,89 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
-{% block title %}Scan{% endblock %}
+{% block title %}Borrow / Return{% endblock %}
+{% block body_class %}kiosk{% endblock %}
+{% block topbar %}
+<header class="kiosk-bar">
+  <span class="brand">{{ org_name }}</span>
+  <span class="who">Signed in as <strong>{{ current_user.full_name }}</strong></span>
+  <div class="bar-actions">
+    {% if current_user.is_admin %}<a class="bar-link" href="{{ url_for('main.dashboard') }}">Overview</a>{% endif %}
+    <a class="bar-link" href="{{ url_for('main.my_items') }}">My items</a>
+    {{ m.display_controls() }}
+    <form method="post" action="{{ url_for('auth.logout') }}" id="logout-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button class="signout" type="submit">Sign out</button>
+    </form>
+  </div>
+</header>
+{% endblock %}
 {% block content %}
+<h1 class="sr-only">Borrow or return equipment</h1>
 <div class="scan-layout">
   <div>
     <div class="card">
-      <div class="mode-switch" role="radiogroup" aria-label="Scan mode">
-        <label><input type="radio" name="mode" value="auto" checked><span>Auto (toggle)</span></label>
-        <label><input type="radio" name="mode" value="out"><span>Check out only</span></label>
-        <label><input type="radio" name="mode" value="in"><span>Check in only</span></label>
+      <div class="mode-switch" role="radiogroup" aria-label="What do you want to do?">
+        <label><input type="radio" name="mode" value="auto" checked>
+          <span class="mode-name">Automatic</span>
+          <span class="mode-desc">Borrow if it's here, return if it's out</span></label>
+        <label><input type="radio" name="mode" value="out">
+          <span class="mode-name">Borrow only</span>
+          <span class="mode-desc">Take equipment</span></label>
+        <label><input type="radio" name="mode" value="in">
+          <span class="mode-name">Return only</span>
+          <span class="mode-desc">Bring equipment back</span></label>
       </div>
       <div class="scan-zone ready" id="scan-zone">
-        <div class="icon">📶</div>
-        <h2>Scan an asset tag</h2>
-        <p class="muted">Hold the item's NFC tag against the reader to check it
-          <strong id="mode-text">out or in</strong> as <strong>{{ current_user.full_name }}</strong>.</p>
+        <svg class="scan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="6" width="10" height="14" rx="2"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/><path d="M21 4a11.5 11.5 0 0 1 0 16"/>
+        </svg>
+        <h2>Hold the tag on the reader</h2>
+        <p class="lead">Tap the equipment's tag on the reader to <strong id="mode-text">borrow or return</strong> it.</p>
         <form id="scan-form" autocomplete="off">
-          <input type="text" id="scan-input" placeholder="Waiting for tag… (or type a UID and press Enter)" autofocus>
+          <label class="sr-only" for="scan-input">Tag number</label>
+          <input type="text" id="scan-input" placeholder="Waiting for a tag…" autofocus>
         </form>
       </div>
       <div class="scan-result" id="scan-result" role="status" aria-live="assertive"></div>
       <p class="idle-note">
-        {% if idle_seconds %}For shared stations you will be signed out automatically after {{ idle_seconds }} seconds of inactivity.{% endif %}
-        Someone else can take over by scanning their badge.
+        {% if idle_seconds %}This screen signs you out automatically after {{ idle_seconds }} seconds without activity.{% endif %}
+        Someone else can take over by tapping their badge.
       </p>
     </div>
   </div>
   <div>
     <div class="card">
-      <h3>Items you have ({{ mine|length }})</h3>
+      <h2 id="mine-title">What you have ({{ mine|length }})</h2>
       <ul class="scan-log" id="mine">
         {% for a in mine %}
-        <li><strong>{{ a.name }}</strong> <span class="muted small">{{ a.asset_tag }}</span><br>
-          <span class="small">{% if a.due_at %}Due {{ a.due_at|dt }}{% else %}No due date{% endif %}</span>
+        <li><span class="item-name">{{ a.name }}</span> <span class="muted">{{ a.asset_tag }}</span><br>
+          {% if a.due_at %}Due back {{ a.due_at|dt }}{% else %}No due date{% endif %}
           {% if a.is_overdue %}<span class="badge overdue">Overdue</span>{% endif %}</li>
-        {% else %}<li class="muted">Nothing checked out.</li>{% endfor %}
+        {% else %}<li class="muted">You have nothing borrowed.</li>{% endfor %}
       </ul>
     </div>
     <div class="card">
-      <h3>This session</h3>
-      <ul class="scan-log" id="scan-log"><li class="muted" id="log-empty">No scans yet.</li></ul>
+      <h2>Since you signed in</h2>
+      <ul class="scan-log" id="scan-log"><li class="muted" id="log-empty">Nothing yet.</li></ul>
     </div>
   </div>
+</div>
+
+<div class="scan-overlay" id="scan-overlay" role="alertdialog" aria-modal="true" aria-labelledby="ov-title" aria-describedby="ov-msg">
+  <div class="ov-box">
+    <div data-icon></div>
+    <p class="ov-title" id="ov-title"></p>
+    <p class="ov-item" data-item></p>
+    <p class="ov-msg" id="ov-msg"></p>
+    <div class="ov-actions" data-actions></div>
+    <p class="ov-hint">Tap anywhere to continue</p>
+  </div>
+  <div class="ov-progress" data-progress></div>
+</div>
+
+<div class="idle-warning" id="idle-warning" role="alert" hidden>
+  <span>Signing out in <span class="count" data-count></span></span>
+  <button class="btn primary large" type="button" data-stay>I'm still here</button>
 </div>
 {% endblock %}
 {% block scripts %}
@@ -51,38 +93,82 @@
   const result = document.getElementById("scan-result");
   const log = document.getElementById("scan-log");
   const modeText = document.getElementById("mode-text");
+  const overlay = document.getElementById("scan-overlay");
+  const idleWarning = document.getElementById("idle-warning");
   const idleSeconds = {{ idle_seconds|int }};
   const isAdmin = {{ 'true' if current_user.is_admin else 'false' }};
   const registerUrl = "{{ url_for('admin.asset_new') }}";
   const editUrl = "{{ url_for('admin.asset_edit', asset_id=0) }}";
-  let busy = false, lastUid = "", lastTime = 0, idleTimer = null;
+  let busy = false, lastUid = "", lastTime = 0, overlayTimer = null, lastActivity = Date.now();
 
   const mode = () => document.querySelector('input[name="mode"]:checked').value;
-  const modeLabels = { auto: "out or in", out: "out", in: "in" };
+  const modeLabels = { auto: "borrow or return", out: "borrow", in: "return" };
   document.querySelectorAll('input[name="mode"]').forEach((r) =>
     r.addEventListener("change", () => { modeText.textContent = modeLabels[mode()]; input.focus(); }));
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const escapeHtml = NFC.escapeHtml;
+
+  const svg = (paths) => `<svg class="ov-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  const ICONS = {
+    checked_out: svg('<circle cx="12" cy="12" r="10"/><path d="M8 16l8-8"/><path d="M9 8h7v7"/>'),
+    checked_in: svg('<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/>'),
+    badge: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+    unknown: svg('<circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/>'),
+    error: svg('<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/>'),
+  };
+  const TITLES = { checked_out: "Borrowed", checked_in: "Returned", badge: "Welcome", unknown: "Tag not recognised", error: "Can't do that" };
+  const LOG_LABELS = { checked_out: "Borrowed", checked_in: "Returned", badge: "Badge", unknown: "Not recognised", error: "Problem" };
+
+  function registerLink(data) {
+    if (data.result !== "unknown" || !isAdmin) return "";
+    if (data.asset_id) {
+      return `<a class="btn large" href="${editUrl.replace("0", data.asset_id)}?uid=${encodeURIComponent(data.uid)}">Link tag to ${escapeHtml(data.asset_tag)}</a>`;
+    }
+    const tag = data.asset_tag ? `&asset_tag=${encodeURIComponent(data.asset_tag)}` : "";
+    return `<a class="btn large" href="${registerUrl}?uid=${encodeURIComponent(data.uid)}${tag}">Register this tag</a>`;
   }
 
+  function hideOverlay() {
+    clearTimeout(overlayTimer);
+    overlay.className = "scan-overlay";
+    input.focus();
+  }
+
+  function showOverlay(data) {
+    const ok = data.result === "checked_out" || data.result === "checked_in" || data.result === "badge";
+    const seconds = ok ? 4 : 10;
+    overlay.querySelector("[data-icon]").innerHTML = ICONS[data.result] || ICONS.error;
+    overlay.querySelector(".ov-title").textContent =
+      data.result === "badge" && !data.reload ? "That's your badge" : (TITLES[data.result] || "");
+    const item = overlay.querySelector("[data-item]");
+    item.textContent = data.asset ? data.asset.name : (data.result === "badge" && data.user ? data.user.full_name : "");
+    item.hidden = !item.textContent;
+    overlay.querySelector(".ov-msg").textContent = data.message;
+    overlay.querySelector("[data-actions]").innerHTML =
+      registerLink(data) + `<button class="btn large" type="button" data-ok>OK</button>`;
+    overlay.className = "scan-overlay show " + data.result;
+    const bar = overlay.querySelector("[data-progress]");
+    bar.style.transition = "none"; bar.style.transform = "scaleX(1)";
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bar.style.transition = `transform ${seconds}s linear`; bar.style.transform = "scaleX(0)";
+    }));
+    overlay.querySelector("[data-ok]").focus({ preventScroll: true });
+    clearTimeout(overlayTimer);
+    overlayTimer = setTimeout(hideOverlay, seconds * 1000);
+  }
+  overlay.addEventListener("click", (e) => { if (!e.target.closest("a")) hideOverlay(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && overlay.classList.contains("show")) hideOverlay(); });
+
   function show(data) {
+    showOverlay(data);
     result.className = "scan-result show " + data.result;
-    let html = escapeHtml(data.message);
-    if (data.result === "unknown" && isAdmin) {
-      if (data.asset_id) {
-        html += ` <a class="btn small primary" href="${editUrl.replace("0", data.asset_id)}?uid=${encodeURIComponent(data.uid)}">Link tag to ${escapeHtml(data.asset_tag)}</a>`;
-      } else {
-        const tag = data.asset_tag ? `&asset_tag=${encodeURIComponent(data.asset_tag)}` : "";
-        html += ` <a class="btn small primary" href="${registerUrl}?uid=${encodeURIComponent(data.uid)}${tag}">Register this tag</a>`;
-      }
-    }
-    result.innerHTML = html;
+    result.innerHTML = `<span class="sr-only">Last scan: </span>${escapeHtml(data.message)} ${registerLink(data).replace("btn large", "btn")}`;
     document.getElementById("log-empty")?.remove();
     const li = document.createElement("li");
-    const time = new Date().toLocaleTimeString();
-    const label = { checked_out: "OUT", checked_in: "IN", badge: "BADGE", unknown: "?", error: "ERR" }[data.result] || "";
-    li.innerHTML = `<span class="time">${time}</span><span class="badge ${data.result === "checked_out" ? "check_out" : data.result === "checked_in" ? "check_in" : "lost"}">${label}</span> ${escapeHtml(data.asset ? data.asset.name + " (" + data.asset.asset_tag + ")" : data.uid)}`;
+    const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const cls = data.result === "checked_out" ? "check_out" : data.result === "checked_in" ? "check_in" : "lost";
+    const what = data.asset ? `<span class="item-name">${escapeHtml(data.asset.name)}</span> <span class="muted">${escapeHtml(data.asset.asset_tag)}</span>` : escapeHtml(data.uid);
+    li.innerHTML = `<span class="time">${time}</span><span class="badge ${cls}">${LOG_LABELS[data.result] || ""}</span> ${what}`;
     log.prepend(li);
   }
 
@@ -99,19 +185,16 @@
       if (!data) return;
       NFC.beep(data.ok);
       show(data);
-      if (data.reload) { setTimeout(() => window.location.reload(), 900); return; }
-      if (data.result === "checked_out" || data.result === "checked_in") {
-        // Refresh "Items you have" panel without a full reload.
-        refreshMine();
-      }
+      if (data.reload) { setTimeout(() => window.location.reload(), 1800); return; }
+      if (data.result === "checked_out" || data.result === "checked_in") refreshMine();
     } catch (e) {
       NFC.beep(false);
-      show({ result: "error", message: "Could not reach the server. Try again.", uid });
+      show({ result: "error", message: "Could not reach the server. Please try again.", uid });
     } finally {
       busy = false;
       input.value = "";
-      input.focus();
-      resetIdle();
+      if (!overlay.classList.contains("show")) input.focus();
+      activity();
     }
   }
 
@@ -121,10 +204,8 @@
     const doc = new DOMParser().parseFromString(await r.text(), "text/html");
     const fresh = doc.getElementById("mine");
     if (fresh) {
-      const cur = document.getElementById("mine");
-      cur.innerHTML = fresh.innerHTML;
-      cur.closest(".card").querySelector("h3").textContent =
-        doc.getElementById("mine").closest(".card").querySelector("h3").textContent;
+      document.getElementById("mine").innerHTML = fresh.innerHTML;
+      document.getElementById("mine-title").textContent = doc.getElementById("mine-title").textContent;
     }
   }
 
@@ -132,22 +213,34 @@
   NFC.listenForWedge(submit);
   NFC.startReaderPolling(submit, { cursor: {{ reader_cursor|int }} || -1 });
 
-  // Keep focus on the scan field so HID readers always type into it.
+  // Keep focus on the scan field so keyboard-style readers always type into it.
   document.addEventListener("click", (e) => {
-    if (!e.target.closest("a, button, input, select, textarea, label")) input.focus();
+    if (!e.target.closest("a, button, input, select, textarea, label, .scan-overlay")) input.focus();
   });
   setInterval(() => {
     if (document.activeElement === document.body) input.focus();
   }, 1500);
 
-  // Kiosk auto sign-out.
-  function resetIdle() {
-    if (!idleSeconds) return;
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => document.getElementById("logout-form").submit(), idleSeconds * 1000);
+  // Automatic sign-out, with a visible countdown so it is never a surprise.
+  function activity() { lastActivity = Date.now(); }
+  ["keydown", "mousemove", "click", "touchstart"].forEach((ev) => document.addEventListener(ev, activity, { passive: true }));
+  idleWarning.querySelector("[data-stay]").addEventListener("click", () => { activity(); idleWarning.hidden = true; input.focus(); });
+  if (idleSeconds) {
+    const warnAt = Math.min(30, Math.max(5, Math.floor(idleSeconds / 3)));
+    const count = idleWarning.querySelector("[data-count]");
+    let signingOut = false;
+    setInterval(() => {
+      if (signingOut) return;
+      const left = Math.ceil(idleSeconds - (Date.now() - lastActivity) / 1000);
+      if (left <= 0) { signingOut = true; document.getElementById("logout-form").submit(); return; }
+      if (left <= warnAt) {
+        count.textContent = left === 1 ? "1 second" : `${left} seconds`;
+        idleWarning.hidden = false;
+      } else {
+        idleWarning.hidden = true;
+      }
+    }, 250);
   }
-  ["keydown", "mousemove", "click", "touchstart"].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
-  resetIdle();
 })();
 </script>
 {% endblock %}

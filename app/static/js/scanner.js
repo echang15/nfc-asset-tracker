@@ -169,7 +169,7 @@
     const icon = dlg.querySelector("[data-icon]");
     const closeBtn = dlg.querySelector("[data-close]");
     const cancelBtn = dlg.querySelector("[data-cancel]");
-    title.textContent = `Program NFC tag for ${label}`;
+    title.textContent = `Write NFC tag for ${label}`;
     icon.textContent = "\uD83D\uDCF6";
     msg.innerHTML = "Preparing\u2026";
     dlg.className = "modal show";
@@ -211,6 +211,26 @@
     });
   }
 
+  /* Text size and high-contrast buttons. Choices are saved in this browser. */
+  function initDisplayControls() {
+    const root = document.documentElement;
+    const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+    function sync() {
+      document.querySelectorAll(".display-controls [data-size]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.size === (root.dataset.size || "normal"))));
+      document.querySelectorAll(".display-controls [data-contrast-toggle]").forEach((b) =>
+        b.setAttribute("aria-pressed", String(root.dataset.contrast === "high")));
+    }
+    document.querySelectorAll(".display-controls [data-size]").forEach((b) =>
+      b.addEventListener("click", () => { root.dataset.size = b.dataset.size; save("display.size", b.dataset.size); sync(); }));
+    document.querySelectorAll(".display-controls [data-contrast-toggle]").forEach((b) =>
+      b.addEventListener("click", () => {
+        root.dataset.contrast = root.dataset.contrast === "high" ? "normal" : "high";
+        save("display.contrast", root.dataset.contrast); sync();
+      }));
+    sync();
+  }
+
   window.NFC = { beep, startReaderPolling, listenForWedge, postJSON, csrf, programTag, escapeHtml };
-  document.addEventListener("DOMContentLoaded", () => { initNfcFields(); initProgramButtons(); });
+  document.addEventListener("DOMContentLoaded", () => { initDisplayControls(); initNfcFields(); initProgramButtons(); });
 })();

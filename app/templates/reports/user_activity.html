@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
-{% block title %}User activity{% endblock %}
+{% block title %}Activity by staff member{% endblock %}
 {% block content %}
-<div class="page-head"><h1>User activity</h1><div class="actions">{{ m.csv_link('reports.user_activity') }}</div></div>
+<a class="back-link" href="{{ url_for('reports.index') }}">&larr; All reports</a>
+<div class="page-head"><h1>Activity by staff member</h1><div class="actions">{{ m.csv_link('reports.user_activity') }}</div></div>
 <form class="filters" method="get">
   {{ m.date_filters(start, end) }}
-  <label class="checkbox" style="flex-direction:row"><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> Include inactive users</label>
-  <button class="btn" type="submit">Apply</button>
+  <label class="checkbox" style="flex-direction:row"><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> Include switched-off accounts</label>
+  <button class="btn" type="submit">Show</button>
 </form>
 <div class="table-wrap"><table>
-  <thead><tr><th>User</th><th>Department</th><th class="num">Checkouts</th><th class="num">Returns</th><th class="num">Late returns</th><th class="num">Holding now</th><th class="num">Overdue now</th><th class="num">Time out</th></tr></thead>
+  <thead><tr><th>Staff member</th><th>Department</th><th class="num">Borrowed</th><th class="num">Returned</th><th class="num">Returned late</th><th class="num">Has now</th><th class="num">Late now</th><th class="num">Total time borrowed</th></tr></thead>
   <tbody>
   {% for r in rows %}
   <tr class="{{ 'overdue' if r.overdue }}">

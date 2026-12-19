@@ -1,32 +1,44 @@
 <!doctype html>
+{% import "_macros.html" as m with context %}
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}{% endblock %} · {{ org_name }}</title>
+  <script>
+    /* Apply saved display preferences before the page draws (no flicker). */
+    try {
+      var d = document.documentElement;
+      d.dataset.size = localStorage.getItem("display.size") || "normal";
+      d.dataset.contrast = localStorage.getItem("display.contrast") || "normal";
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#content">Skip to main content</a>
+{% block topbar %}
 {% if current_user.is_authenticated %}
 {% set ep = request.endpoint or '' %}
 <header class="topbar">
   <a class="brand" href="{{ url_for('main.index') }}">{{ org_name }}</a>
-  <nav>
-    <a href="{{ url_for('scan.scan_page') }}" class="{{ 'active' if ep.startswith('scan.') }}">Scan</a>
+  <nav aria-label="Main">
+    <a href="{{ url_for('scan.scan_page') }}" class="nav-primary {{ 'active' if ep.startswith('scan.') }}">Borrow / Return</a>
     <a href="{{ url_for('main.my_items') }}" class="{{ 'active' if ep == 'main.my_items' }}">My items</a>
     {% if current_user.is_admin %}
-    <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}">Dashboard</a>
-    <a href="{{ url_for('admin.assets') }}" class="{{ 'active' if 'asset' in ep }}">Assets</a>
-    <a href="{{ url_for('admin.users') }}" class="{{ 'active' if 'user' in ep and ep.startswith('admin.') }}">Users</a>
+    <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}">Overview</a>
+    <a href="{{ url_for('admin.assets') }}" class="{{ 'active' if 'asset' in ep or ep.startswith('tags.') }}">Equipment</a>
+    <a href="{{ url_for('admin.users') }}" class="{{ 'active' if 'user' in ep and ep.startswith('admin.') }}">Staff</a>
     <a href="{{ url_for('reports.index') }}" class="{{ 'active' if ep.startswith('reports.') }}">Reports</a>
     <a href="{{ url_for('admin.settings') }}" class="{{ 'active' if ep in ('admin.settings','admin.categories','admin.locations','admin.audit_log') }}">Settings</a>
     {% endif %}
   </nav>
   <div class="user">
-    <span>{{ current_user.full_name }}{% if current_user.is_admin %} <span class="badge admin">admin</span>{% endif %}</span>
-    <a href="{{ url_for('auth.change_password') }}">Password</a>
+    <span><strong>{{ current_user.full_name }}</strong>{% if current_user.is_admin %} <span class="badge admin">Admin</span>{% endif %}</span>
+    {{ m.display_controls() }}
+    <a href="{{ url_for('auth.change_password') }}">Change password</a>
     <form method="post" action="{{ url_for('auth.logout') }}" id="logout-form">
       <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
       <button class="linklike" type="submit">Sign out</button>
@@ -34,7 +46,8 @@
   </div>
 </header>
 {% endif %}
-<main>
+{% endblock %}
+<main id="content" tabindex="-1">
   {% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
   <div class="flashes">

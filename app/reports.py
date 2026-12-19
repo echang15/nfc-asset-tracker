@@ -22,7 +22,8 @@ from .utils import (
     admin_required,
     csv_response,
     format_duration,
-    humanize,
+    action_label,
+    status_label,
     local_date_to_utc,
     parse_date,
 )
@@ -30,14 +31,14 @@ from .utils import (
 bp = Blueprint("reports", __name__)
 
 REPORTS = [
-    ("reports.checked_out", "Currently checked out", "Everything that is out right now, who has it and when it is due."),
-    ("reports.overdue", "Overdue items", "Checked-out assets past their due date."),
-    ("reports.history", "Transaction history", "Every check-in / check-out, filterable by date, user, asset and action."),
-    ("reports.utilization", "Asset utilization", "How often and how long each asset was in use during a period."),
-    ("reports.user_activity", "User activity", "Check-outs, returns, late returns and current holdings per user."),
-    ("reports.inventory", "Inventory summary", "Asset counts and value by category, location and status."),
-    ("reports.idle", "Idle assets", "Assets that have not been checked out for a given number of days."),
-    ("reports.warranty", "Warranty expiring", "Assets whose warranty expires soon or has expired."),
+    ("reports.checked_out", "Who has what right now?", "Everything that is borrowed, who has it and when it is due back."),
+    ("reports.overdue", "What is late?", "Borrowed equipment that is past its due date."),
+    ("reports.history", "Borrowing history", "Every borrow and return, by date, staff member and equipment."),
+    ("reports.utilization", "How often is it used?", "How often and for how long each piece of equipment was borrowed."),
+    ("reports.user_activity", "Activity by staff member", "Borrows, returns, late returns and what each person has now."),
+    ("reports.inventory", "Equipment summary", "How much equipment there is, and its value, by category, location and status."),
+    ("reports.idle", "What hasn't been used lately?", "Equipment nobody has borrowed for a number of days."),
+    ("reports.warranty", "Warranties ending soon", "Equipment whose warranty ends soon or has already ended."),
 ]
 
 
@@ -99,12 +100,12 @@ def _checked_out_view(overdue_only, title, filename):
 
 @bp.route("/checked-out")
 def checked_out():
-    return _checked_out_view(False, "Currently checked out", "checked_out.csv")
+    return _checked_out_view(False, "Who has what right now?", "checked_out.csv")
 
 
 @bp.route("/overdue")
 def overdue():
-    return _checked_out_view(True, "Overdue items", "overdue.csv")
+    return _checked_out_view(True, "What is late?", "overdue.csv")
 
 
 # --------------------------------------------------------------------------
@@ -134,7 +135,7 @@ def history():
             ["Timestamp", "Action", "Asset tag", "Asset", "User", "Performed by",
              "Method", "Due", "Condition", "Notes"],
             [
-                [t.timestamp, humanize(t.action), t.asset.asset_tag, t.asset.name,
+                [t.timestamp, action_label(t.action), t.asset.asset_tag, t.asset.name,
                  t.user.full_name, t.performed_by.full_name if t.performed_by else "",
                  t.method, t.due_at, t.condition, t.notes]
                 for t in q.all()
@@ -300,7 +301,7 @@ def inventory():
                 rows.append([group, name, *[r[s] for s in ASSET_STATUSES],
                              r["total"], round(r["value"], 2)])
         return csv_response("inventory.csv",
-                            ["Group by", "Name", *[humanize(s) for s in ASSET_STATUSES],
+                            ["Group by", "Name", *[status_label(s) for s in ASSET_STATUSES],
                              "Total", "Value"], rows)
     return render_template("reports/inventory.html", by_category=by_category,
                            by_location=by_location, statuses=ASSET_STATUSES)
@@ -329,7 +330,7 @@ def idle():
             [[r["asset"].asset_tag, r["asset"].name,
               r["asset"].category.name if r["asset"].category else "",
               r["asset"].location.name if r["asset"].location else "",
-              humanize(r["asset"].status), r["last"] or "never"] for r in rows],
+              status_label(r["asset"].status), r["last"] or "never"] for r in rows],
         )
     return render_template("reports/idle.html", rows=rows, days=days)
 

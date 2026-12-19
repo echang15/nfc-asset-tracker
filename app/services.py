@@ -19,7 +19,7 @@ from .models import (
     get_int_setting,
     utcnow,
 )
-from .utils import format_dt, humanize, normalize_uid
+from .utils import format_dt, normalize_uid, status_label
 
 
 def parse_tag_text(text):
@@ -85,11 +85,11 @@ def check_out(asset, user, performed_by=None, due_at=None, method="scan",
               notes=None, use_default_due=True):
     if asset.status != STATUS_AVAILABLE:
         raise CheckoutError(
-            f"{asset.name} ({asset.asset_tag}) is {humanize(asset.status).lower()} "
-            "and cannot be checked out."
+            f"{asset.name} ({asset.asset_tag}) is marked "
+            f"\u201c{status_label(asset.status)}\u201d and cannot be borrowed."
         )
     if not user.is_active:
-        raise CheckoutError(f"User {user.full_name} is deactivated.")
+        raise CheckoutError(f"{user.full_name}'s account is switched off.")
     if due_at is None and use_default_due:
         due_at = default_due_for(asset)
     now = utcnow()
@@ -143,7 +143,7 @@ def process_scan(raw_uid, actor, mode=MODE_AUTO, tag_text=None):
     """
     uid = normalize_uid(raw_uid)
     if not uid:
-        return ScanResult(False, "error", "Empty scan.", uid)
+        return ScanResult(False, "error", "Nothing was read. Please tap the tag again.", uid)
 
     asset = Asset.query.filter_by(nfc_uid=uid).first()
     if asset is None:
@@ -153,21 +153,21 @@ def process_scan(raw_uid, actor, mode=MODE_AUTO, tag_text=None):
                 True, "badge", f"Badge of {badge_user.full_name}.", uid,
                 user=badge_user,
             )
-        msg = "Unknown tag."
+        msg = "This tag is not registered."
         extra = {"can_register": bool(actor.is_admin)}
         parsed = parse_tag_text(tag_text)
         if parsed:
             kind, value = parsed
-            msg = f"This tag says \u201c{kind} {value}\u201d but is not linked in the system."
+            msg = f"This tag says \u201c{kind} {value}\u201d but is not linked to anything yet."
             if kind == "asset":
                 existing = Asset.query.filter_by(asset_tag=value).first()
                 extra["asset_tag"] = value
                 if existing:
                     extra["asset_id"] = existing.id
         if actor.is_admin:
-            msg += " You can register it as a new asset."
+            msg += " You can register it as new equipment."
         else:
-            msg += " Ask an administrator to register it."
+            msg += " Please ask an administrator to register it."
         return ScanResult(False, "unknown", msg, uid, extra=extra)
 
     try:
@@ -175,33 +175,36 @@ def process_scan(raw_uid, actor, mode=MODE_AUTO, tag_text=None):
             if mode == MODE_OUT:
                 holder = asset.holder.full_name if asset.holder else "someone"
                 raise CheckoutError(
-                    f"{asset.name} is already checked out to {holder}."
+                    f"{asset.name} is already borrowed by {holder}. "
+                    "To return it, switch to \u201cReturn only\u201d or \u201cAutomatic\u201d."
                 )
             if (asset.holder_id != actor.id and not actor.is_admin
                     and not get_bool_setting("users_can_return_others")):
                 raise CheckoutError(
-                    f"{asset.name} is checked out to {asset.holder.full_name}. "
+                    f"{asset.name} is borrowed by {asset.holder.full_name}. "
                     "Only they or an administrator can return it."
                 )
             borrower = asset.holder
             check_in(asset, actor)
-            msg = f"Checked in {asset.name} ({asset.asset_tag})."
+            msg = f"{asset.name} ({asset.asset_tag}) has been returned. Thank you."
             if borrower.id != actor.id:
                 msg += f" Returned on behalf of {borrower.full_name}."
             return ScanResult(True, "checked_in", msg, uid, asset=asset, user=borrower)
 
         if asset.status == STATUS_AVAILABLE:
             if mode == MODE_IN:
-                raise CheckoutError(f"{asset.name} is not checked out.")
+                raise CheckoutError(
+                    f"{asset.name} is not borrowed right now, so there is nothing to return."
+                )
             check_out(asset, actor)
-            msg = f"Checked out {asset.name} ({asset.asset_tag}) to {actor.full_name}."
+            msg = f"{asset.name} ({asset.asset_tag}) is now borrowed by {actor.full_name}."
             if asset.due_at:
-                msg += f" Due {format_dt(asset.due_at, '%a %b %d, %H:%M')}."
+                msg += f" Please return it by {format_dt(asset.due_at, '%A %b %d, %H:%M')}."
             return ScanResult(True, "checked_out", msg, uid, asset=asset, user=actor)
 
         raise CheckoutError(
-            f"{asset.name} is marked {humanize(asset.status).lower()}. "
-            "Contact an administrator."
+            f"{asset.name} is marked \u201c{status_label(asset.status)}\u201d and cannot be "
+            "borrowed. Please tell an administrator."
         )
     except CheckoutError as exc:
         return ScanResult(False, "error", str(exc), uid, asset=asset)

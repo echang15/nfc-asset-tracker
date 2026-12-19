@@ -235,7 +235,7 @@ def _asset_from_form(asset):
     elif status == STATUS_CHECKED_OUT and asset.status != STATUS_CHECKED_OUT:
         errors.append("Use the Check out action to check an asset out.")
     elif asset.status == STATUS_CHECKED_OUT and status != STATUS_CHECKED_OUT:
-        errors.append("Check the asset in before changing its status.")
+        errors.append("Return the equipment before changing its status.")
     cost = request.form.get("purchase_cost", "").strip()
     cost_val = None
     if cost:
@@ -293,7 +293,7 @@ def asset_new():
             db.session.flush()
             audit("create_asset", asset, asset.asset_tag)
             db.session.commit()
-            flash(f"Asset {asset.asset_tag} created.", "success")
+            flash(f"{asset.asset_tag} added.", "success")
             if request.form.get("another"):
                 return redirect(url_for("admin.asset_new"))
             return redirect(url_for("main.asset_detail", asset_id=asset.id))
@@ -310,7 +310,7 @@ def asset_edit(asset_id):
         if not errors:
             audit("update_asset", asset, asset.asset_tag)
             db.session.commit()
-            flash("Asset updated.", "success")
+            flash("Changes saved.", "success")
             return redirect(url_for("main.asset_detail", asset_id=asset.id))
         db.session.rollback()
         for e in errors:
@@ -322,12 +322,12 @@ def asset_edit(asset_id):
 def asset_delete(asset_id):
     asset = db.session.get(Asset, asset_id) or abort(404)
     if asset.transactions:
-        flash("This asset has history; set its status to Retired instead.", "warning")
+        flash("This equipment has history, so it can't be deleted. Set its status to Retired instead.", "warning")
         return redirect(url_for("main.asset_detail", asset_id=asset.id))
     audit("delete_asset", asset, asset.asset_tag)
     db.session.delete(asset)
     db.session.commit()
-    flash("Asset deleted.", "success")
+    flash("Equipment deleted.", "success")
     return redirect(url_for("admin.assets"))
 
 
@@ -348,7 +348,7 @@ def asset_checkout(asset_id):
                     notes=request.form.get("notes", "").strip() or None,
                 )
                 db.session.commit()
-                flash(f"{asset.name} checked out to {user.full_name}.", "success")
+                flash(f"{asset.name} is now borrowed by {user.full_name}.", "success")
                 return redirect(url_for("main.asset_detail", asset_id=asset.id))
             except CheckoutError as exc:
                 db.session.rollback()
@@ -371,7 +371,7 @@ def asset_checkin(asset_id):
                  condition=cond if cond in CONDITIONS else None,
                  notes=request.form.get("notes", "").strip() or None)
         db.session.commit()
-        flash(f"{asset.name} checked in.", "success")
+        flash(f"{asset.name} has been returned.", "success")
     except CheckoutError as exc:
         db.session.rollback()
         flash(str(exc), "danger")
@@ -383,7 +383,7 @@ def asset_extend(asset_id):
     asset = db.session.get(Asset, asset_id) or abort(404)
     due = parse_date(request.form.get("due_date"))
     if asset.status != STATUS_CHECKED_OUT or not due:
-        flash("Asset must be checked out and a valid date given.", "danger")
+        flash("The equipment must be borrowed, and the date must be valid.", "danger")
     else:
         asset.due_at = local_date_to_utc(due, end_of_day=True)
         audit("extend_due", asset, f"new due {due.isoformat()}")
@@ -483,7 +483,7 @@ def _simple_crud(model, template, label):
         item = db.session.get(model, item_id) if item_id else None
         if action == "delete" and item:
             if item.assets:
-                flash(f"Cannot delete a {label} that still has assets.", "danger")
+                flash(f"Cannot delete a {label} that still has equipment in it.", "danger")
             else:
                 audit(f"delete_{label}", item, item.name)
                 db.session.delete(item)

@@ -9,6 +9,13 @@ external database.
 
 ## Features
 
+**Easy to read and use**
+- Large text (18px) by default, with a **Text size** control (three sizes) and a
+  **high-contrast** mode on every page. Choices are remembered per computer.
+- Buttons and fields are at least 48px tall; statuses show an icon *and* a word.
+- Plain wording throughout: *Equipment*, *Borrow / Return*, *Being repaired*,
+  *Late*. The stored data and CSV import format are unchanged.
+
 **Scan station (all users)**
 - Tap an asset's NFC tag to check it out; tap it again to check it in.
 - Modes: *Auto* (toggle), *Check out only*, *Check in only* (e.g. a returns desk).

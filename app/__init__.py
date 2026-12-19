@@ -13,7 +13,16 @@ from .models import (
     get_setting,
     set_setting,
 )
-from .utils import csrf_token, format_dt, format_duration, humanize, validate_csrf
+from .utils import (
+    action_label,
+    csrf_token,
+    format_dt,
+    format_duration,
+    humanize,
+    role_label,
+    status_label,
+    validate_csrf,
+)
 
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
@@ -101,6 +110,9 @@ def create_app(test_config=None):
     app.jinja_env.filters["dt"] = format_dt
     app.jinja_env.filters["duration"] = format_duration
     app.jinja_env.filters["humanize"] = humanize
+    app.jinja_env.filters["status_label"] = status_label
+    app.jinja_env.filters["action_label"] = action_label
+    app.jinja_env.filters["role_label"] = role_label
 
     with app.app_context():
         db.create_all()

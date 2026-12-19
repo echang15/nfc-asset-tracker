@@ -9,14 +9,14 @@
     <form method="post" id="badge-form">
       {{ m.csrf() }}
       <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
-      <div class="scan-zone ready" style="padding:1.5rem">
-        <div class="icon">📶</div>
+      <div class="scan-zone ready" style="padding:1.75rem 1.25rem">
+        <svg class="scan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="10" height="14" rx="2"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/><path d="M21 4a11.5 11.5 0 0 1 0 16"/></svg>
         <h2>Tap your badge</h2>
-        <p class="muted small">Hold your ID badge against the NFC reader.</p>
-        <input type="password" name="badge_uid" id="badge_uid" autocomplete="off" placeholder="Waiting for badge…" autofocus>
+        <p class="lead">Hold your ID badge on the reader.</p>
+        <input type="password" name="badge_uid" id="badge_uid" autocomplete="off" placeholder="Waiting for badge…" aria-label="Badge" autofocus>
       </div>
     </form>
-    <div class="divider">— or sign in with a password —</div>
+    <div class="divider">Or sign in with your username and password</div>
     {% endif %}
     <form method="post" class="stacked">
       {{ m.csrf() }}
@@ -25,9 +25,10 @@
       <input type="text" name="username" id="username" autocomplete="username" {% if not badge_login %}autofocus{% endif %}>
       <label for="password">Password</label>
       <input type="password" name="password" id="password" autocomplete="current-password">
-      <p><button class="btn primary" type="submit" style="width:100%">Sign in</button></p>
+      <p><button class="btn primary large block" type="submit">Sign in</button></p>
     </form>
   </div>
+  <div class="auth-display">{{ m.display_controls('on-light') }}</div>
 </div>
 {% endblock %}
 {% block scripts %}

@@ -1,7 +1,7 @@
 {% macro csrf() %}<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">{% endmacro %}
 
 {% macro status_badge(asset) -%}
-<span class="badge {{ asset.status }}">{{ asset.status|humanize }}</span>
+<span class="badge {{ asset.status }}">{{ asset.status|status_label }}</span>
 {%- if asset.is_overdue %} <span class="badge overdue">Overdue</span>{% endif %}
 {%- endmacro %}
 
@@ -9,16 +9,16 @@
 {% if pagination.pages > 1 %}
 <div class="pagination">
   {% set args = request.args.to_dict() %}
-  {% if pagination.has_prev %}{% set _ = args.update(page=pagination.prev_num) %}<a class="btn small" href="{{ url_for(endpoint, **args) }}">&larr; Prev</a>{% endif %}
-  <span class="muted small">Page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} total)</span>
-  {% if pagination.has_next %}{% set _ = args.update(page=pagination.next_num) %}<a class="btn small" href="{{ url_for(endpoint, **args) }}">Next &rarr;</a>{% endif %}
+  {% if pagination.has_prev %}{% set _ = args.update(page=pagination.prev_num) %}<a class="btn small" href="{{ url_for(endpoint, **args) }}">&larr; Previous page</a>{% endif %}
+  <span class="muted">Page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} in all)</span>
+  {% if pagination.has_next %}{% set _ = args.update(page=pagination.next_num) %}<a class="btn small" href="{{ url_for(endpoint, **args) }}">Next page &rarr;</a>{% endif %}
 </div>
 {% endif %}
 {%- endmacro %}
 
 {% macro csv_link(endpoint) -%}
 {% set args = request.args.to_dict() %}{% set _ = args.update(format='csv') %}
-<a class="btn" href="{{ url_for(endpoint, **args) }}">Export CSV</a>
+<a class="btn" href="{{ url_for(endpoint, **args) }}">Download for Excel</a>
 <button class="btn" type="button" onclick="window.print()">Print</button>
 {%- endmacro %}
 
@@ -30,12 +30,12 @@
 {% macro tx_table(transactions, show_user=True, show_asset=True, compact=False) -%}
 {% if transactions %}
 <div class="table-wrap"><table>
-  <thead><tr><th>When</th><th>Action</th>{% if show_asset %}<th>Asset</th>{% endif %}{% if show_user %}<th>User</th>{% endif %}{% if not compact %}<th>By</th><th>Due</th><th>Notes</th>{% endif %}</tr></thead>
+  <thead><tr><th>When</th><th>What happened</th>{% if show_asset %}<th>Equipment</th>{% endif %}{% if show_user %}<th>Staff member</th>{% endif %}{% if not compact %}<th>Done by</th><th>Due back</th><th>Notes</th>{% endif %}</tr></thead>
   <tbody>
   {% for t in transactions %}
   <tr>
     <td class="small" style="white-space:nowrap">{{ t.timestamp|dt }}</td>
-    <td><span class="badge {{ t.action }}">{{ t.action|humanize }}</span>{% if t.method == 'manual' %} <span class="muted small">manual</span>{% endif %}</td>
+    <td><span class="badge {{ t.action }}">{{ t.action|action_label }}</span>{% if t.method == 'manual' %} <span class="muted small">(by an administrator)</span>{% endif %}</td>
     {% if show_asset %}<td><a href="{{ url_for('main.asset_detail', asset_id=t.asset.id) }}">{{ t.asset.asset_tag }}</a> <span class="muted small">{{ t.asset.name }}</span></td>{% endif %}
     {% if show_user %}<td>{{ t.user.full_name }}</td>{% endif %}
     {% if not compact %}
@@ -47,5 +47,15 @@
   {% endfor %}
   </tbody>
 </table></div>
-{% else %}<p class="empty">No activity yet.</p>{% endif %}
+{% else %}<p class="empty">Nothing has happened yet.</p>{% endif %}
+{%- endmacro %}
+
+{% macro display_controls(extra_class='') -%}
+<div class="display-controls {{ extra_class }}" role="group" aria-label="Display settings">
+  <span class="label">Text size</span>
+  <button type="button" data-size="normal" aria-label="Normal text" title="Normal text">A</button>
+  <button type="button" data-size="large" aria-label="Large text" title="Large text">A</button>
+  <button type="button" data-size="xlarge" aria-label="Extra large text" title="Extra large text">A</button>
+  <button type="button" data-contrast-toggle aria-label="High contrast" title="High contrast"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</div>
 {%- endmacro %}

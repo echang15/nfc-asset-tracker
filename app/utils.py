@@ -151,3 +151,27 @@ def csv_response(filename, header, rows):
 
 def humanize(value):
     return (value or "").replace("_", " ").title()
+
+
+# Plain-language labels shown to staff. The stored values stay the same.
+STATUS_LABELS = {
+    "available": "Available",
+    "checked_out": "Borrowed",
+    "maintenance": "Being repaired",
+    "lost": "Missing",
+    "retired": "Retired",
+}
+ACTION_LABELS = {"check_out": "Borrowed", "check_in": "Returned"}
+ROLE_LABELS = {"admin": "Administrator", "user": "Staff"}
+
+
+def status_label(value):
+    return STATUS_LABELS.get(value) or humanize(value)
+
+
+def action_label(value):
+    return ACTION_LABELS.get(value) or humanize(value)
+
+
+def role_label(value):
+    return ROLE_LABELS.get(value) or humanize(value)

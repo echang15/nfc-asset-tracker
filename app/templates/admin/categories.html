@@ -5,9 +5,9 @@
 <h1>Categories</h1>
 {% include "admin/_settings_nav.html" %}
 <div class="card">
-  <p class="muted small">A category's loan period overrides the global default loan period (Settings → General). Leave empty to use the default; 0 means no due date.</p>
+  <p class="muted">Set how many days equipment in each category can be borrowed. Leave empty to use the standard period from Settings → General; 0 means no due date.</p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Name</th><th>Loan period (days)</th><th class="num">Assets</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>Borrow period (days)</th><th class="num">Equipment</th><th></th></tr></thead>
     <tbody>
     {% for c in items %}
     <tr>
@@ -15,7 +15,7 @@
         <form method="post" class="input-group">{{ m.csrf() }}
           <input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="action" value="update">
           <input type="text" name="name" value="{{ c.name }}" required>
-          <input type="number" name="default_loan_days" min="0" value="{{ c.default_loan_days if c.default_loan_days is not none else '' }}" placeholder="default" style="max-width:120px">
+          <input type="number" name="default_loan_days" min="0" value="{{ c.default_loan_days if c.default_loan_days is not none else '' }}" placeholder="standard" aria-label="Borrow period for {{ c.name }}" style="max-width:120px">
           <button class="btn small" type="submit">Save</button>
         </form>
       </td>
@@ -28,8 +28,8 @@
   <h3>Add category</h3>
   <form method="post" class="input-group" style="max-width:560px">{{ m.csrf() }}
     <input type="hidden" name="action" value="create">
-    <input type="text" name="name" placeholder="e.g. Laptop" required>
-    <input type="number" name="default_loan_days" min="0" placeholder="Loan days" style="max-width:120px">
+    <input type="text" name="name" placeholder="e.g. Wheelchairs" required>
+    <input type="number" name="default_loan_days" min="0" placeholder="Borrow days" aria-label="Borrow period (days)" style="max-width:120px">
     <button class="btn primary" type="submit">Add</button>
   </form>
 </div>

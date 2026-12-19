@@ -1,26 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Program tags{% endblock %}
+{% block title %}Write NFC tags{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Program NFC tags</h1>
+  <div><a class="back-link" href="{{ url_for('admin.assets') }}">&larr; All equipment</a>
+  <h1>Write NFC tags</h1></div>
   <div class="actions">
     <span class="reader-status {{ 'on' if bridge }}" id="reader-status"><span class="dot"></span><span>{{ 'Reader connected' if bridge else 'Reader bridge not detected' }}</span></span>
-    <a class="btn {{ 'primary' if which == 'untagged' }}" href="{{ url_for('tags.batch', which='untagged') }}">Untagged assets</a>
-    <a class="btn {{ 'primary' if which == 'all' }}" href="{{ url_for('tags.batch', which='all') }}">All assets</a>
+    <a class="btn {{ 'primary' if which == 'untagged' }}" href="{{ url_for('tags.batch', which='untagged') }}">Equipment without a tag</a>
+    <a class="btn {{ 'primary' if which == 'all' }}" href="{{ url_for('tags.batch', which='all') }}">All equipment</a>
   </div>
 </div>
 <div class="card">
-  <p>Have a stack of blank NTAG213/215/216 stickers ready. Press <strong>Start</strong>, then for each asset listed,
-    place a new tag on the reader. The app writes the asset ID (e.g. <code>asset:A-00001</code>), checks it, links it to
-    the asset and moves to the next one. Stick each tag on its asset as you go.</p>
+  <p>Have a stack of blank NTAG213/215/216 stickers ready. Press <strong>Start</strong>, then for each item listed,
+    place a new tag on the reader. The app writes the equipment ID (e.g. <code>asset:A-00001</code>), checks it, links it to
+    the equipment and moves to the next one. Stick each tag on its item as you go.</p>
   {% if not bridge %}
   <div class="flash-msg warning">The reader bridge hasn't been seen in the last 20 seconds. Start the app with the start script
-    (or <code>python run.py --pcsc</code>) and make sure the reader is plugged in. Programming needs a PC/SC (smart-card) reader.</div>
+    (or <code>python run.py --pcsc</code>) and make sure the reader is plugged in. Writing tags needs a PC/SC (smart-card) reader.</div>
   {% endif %}
   {% if assets %}
   <div class="scan-zone" id="batch-zone" style="padding:1.5rem;margin:1rem 0">
-    <div class="icon" id="batch-icon">📶</div>
-    <h2 id="batch-title">{{ assets|length }} asset{{ 's' if assets|length != 1 }} to program</h2>
+    <div class="icon" id="batch-icon" style="font-size:3rem">📶</div>
+    <h2 id="batch-title">{{ assets|length }} item{{ 's' if assets|length != 1 }} to tag</h2>
     <p id="batch-msg" class="muted">Uncheck any you want to skip, then press Start.</p>
     <p class="actions" style="justify-content:center">
       <button class="btn primary" id="btn-start" type="button">Start</button>
@@ -30,11 +31,11 @@
     </p>
   </div>
   <div class="table-wrap"><table>
-    <thead><tr><th style="width:2rem"><input type="checkbox" id="check-all" checked></th><th>Asset</th><th>Category</th><th>Current tag</th><th>Result</th></tr></thead>
+    <thead><tr><th style="width:2rem"><input type="checkbox" id="check-all" checked aria-label="Select all"></th><th>Equipment</th><th>Category</th><th>Current tag</th><th>Result</th></tr></thead>
     <tbody>
     {% for a in assets %}
     <tr data-id="{{ a.id }}" data-tag="{{ a.asset_tag }}" data-name="{{ a.name }}">
-      <td><input type="checkbox" class="pick" checked></td>
+      <td><input type="checkbox" class="pick" checked aria-label="Include {{ a.asset_tag }}"></td>
       <td><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a> {{ a.name }}</td>
       <td>{{ a.category.name if a.category else '' }}</td>
       <td class="mono small">{{ a.nfc_uid or '—' }}</td>
@@ -44,7 +45,7 @@
     </tbody>
   </table></div>
   {% else %}
-  <p class="empty">Every asset already has a tag. 🎉 Use "All assets" to re-program tags.</p>
+  <p class="empty">All equipment already has a tag. Use "All equipment" to write new tags.</p>
   {% endif %}
 </div>
 {% endblock %}
@@ -99,7 +100,7 @@
       NFC.beep(false);
       cell.innerHTML = `<span class="badge lost">Failed</span> ${NFC.escapeHtml(res.message || "")}`;
       icon.textContent = "⚠️"; title.textContent = `${r.dataset.tag}: ${res.message || "failed"}`;
-      msg.textContent = "Use another tag and press Retry, or Skip this asset.";
+      msg.textContent = "Use another tag and press Retry, or Skip this item.";
       show(["retry", "skip", "stop"]);
     }
   }

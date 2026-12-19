@@ -2,9 +2,10 @@
 {% import "_macros.html" as m with context %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
+<a class="back-link" href="{{ url_for('reports.index') }}">&larr; All reports</a>
 <div class="page-head"><h1>{{ title }} <span class="muted">({{ rows|length }})</span></h1><div class="actions">{{ m.csv_link(request.endpoint) }}</div></div>
 <div class="table-wrap"><table>
-  <thead><tr><th>Asset</th><th>Category</th><th>Holder</th><th>Checked out</th><th>Due</th><th class="num">Days overdue</th></tr></thead>
+  <thead><tr><th>Equipment</th><th>Category</th><th>Borrowed by</th><th>Borrowed on</th><th>Due back</th><th class="num">Days late</th></tr></thead>
   <tbody>
   {% for a in rows %}
   <tr class="{{ 'overdue' if a.is_overdue }}">

@@ -76,3 +76,20 @@ def test_list_pages_use_card_table(admin_client, url):
 
 def test_settings_tabs(admin_client):
     assert "nav-tabs" in admin_client.get("/admin/settings").get_data(as_text=True)
+
+
+def test_reports_index_cards(admin_client):
+    html = admin_client.get("/reports/").get_data(as_text=True)
+    assert html.count('class="card card-link') >= 8
+
+
+def test_print_rules():
+    import pathlib
+    css = (pathlib.Path(__file__).resolve().parent.parent / "app/static/css/app.css").read_text()
+    assert "@media print" in css and ".navbar-vertical" in css
+
+
+def test_old_macros_removed():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    assert not (root / "app/templates/_macros.html").exists()

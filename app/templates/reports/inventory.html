@@ -1,22 +1,26 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Inventory summary{% endblock %}
 {% macro matrix(title, data) %}
-<h2>{{ title }}</h2>
-<div class="table-wrap"><table>
-  <thead><tr><th>{{ title.split(' ')[-1]|capitalize }}</th>{% for s in statuses %}<th class="num">{{ s|humanize }}</th>{% endfor %}<th class="num">Total</th><th class="num">Value</th></tr></thead>
-  <tbody>
-  {% for name, r in data.items() %}
-  <tr><td>{{ name }}</td>{% for s in statuses %}<td class="num">{{ r[s] or '' }}</td>{% endfor %}<td class="num"><strong>{{ r.total }}</strong></td><td class="num">{{ '{:,.2f}'.format(r.value) }}</td></tr>
-  {% else %}<tr><td colspan="{{ statuses|length + 3 }}" class="empty">No assets.</td></tr>{% endfor %}
-  </tbody>
-  {% if data %}
-  <tfoot><tr><th>Total</th>{% for s in statuses %}<th class="num">{{ data.values()|sum(attribute=s) }}</th>{% endfor %}<th class="num">{{ data.values()|sum(attribute='total') }}</th><th class="num">{{ '{:,.2f}'.format(data.values()|sum(attribute='value')) }}</th></tr></tfoot>
-  {% endif %}
-</table></div>
+<div class="card mb-3">
+  <div class="card-header"><h3 class="card-title">{{ title }}</h3></div>
+  <div class="table-responsive"><table class="table table-vcenter card-table">
+    <thead><tr><th>{{ title.split(' ')[-1]|capitalize }}</th>{% for s in statuses %}<th class="text-end">{{ s|humanize }}</th>{% endfor %}<th class="text-end">Total</th><th class="text-end">Value</th></tr></thead>
+    <tbody>
+    {% for name, r in data.items() %}
+    <tr><td>{{ name }}</td>{% for s in statuses %}<td class="text-end">{{ r[s] or '' }}</td>{% endfor %}<td class="text-end"><strong>{{ r.total }}</strong></td><td class="text-end">{{ '{:,.2f}'.format(r.value) }}</td></tr>
+    {% else %}<tr><td colspan="{{ statuses|length + 3 }}">{{ ui.empty_state("No assets.") }}</td></tr>{% endfor %}
+    </tbody>
+    {% if data %}
+    <tfoot><tr><th>Total</th>{% for s in statuses %}<th class="text-end">{{ data.values()|sum(attribute=s) }}</th>{% endfor %}<th class="text-end">{{ data.values()|sum(attribute='total') }}</th><th class="text-end">{{ '{:,.2f}'.format(data.values()|sum(attribute='value')) }}</th></tr></tfoot>
+    {% endif %}
+  </table></div>
+</div>
 {% endmacro %}
 {% block content %}
-<div class="page-head"><h1>Inventory summary</h1><div class="actions">{{ m.csv_link('reports.inventory') }}</div></div>
+{% call ui.page_header("Inventory summary") %}{{ tables.csv_link('reports.inventory') }}{% endcall %}
 {{ matrix('By category', by_category) }}
 {{ matrix('By location', by_location) }}
 {% endblock %}

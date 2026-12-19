@@ -1,21 +1,24 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Idle assets{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Idle assets <span class="muted">({{ rows|length }})</span></h1><div class="actions">{{ m.csv_link('reports.idle') }}</div></div>
-<form class="filters" method="get">
-  <label>Not checked out in the last <input type="number" name="days" min="1" value="{{ days }}" style="min-width:90px"></label><span style="align-self:center">days</span>
-  <button class="btn" type="submit">Apply</button>
-</form>
-<p class="muted small">Candidates for redeployment or retirement. Retired and currently checked-out assets are excluded.</p>
-<div class="table-wrap"><table>
-  <thead><tr><th>Asset</th><th>Category</th><th>Location</th><th>Status</th><th>Last checked out</th></tr></thead>
-  <tbody>
+{% call ui.page_header("Idle assets", subtitle=rows|length ~ " assets") %}{{ tables.csv_link('reports.idle') }}{% endcall %}
+<div class="card filter-card mb-3"><div class="card-body pb-0">
+  {% call forms.filter_bar(url_for('reports.idle')) %}
+    <div class="col-auto"><label class="form-label">Not checked out in the last (days)</label><input class="form-control" type="number" name="days" min="1" value="{{ days }}"></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Apply</button></div>
+  {% endcall %}
+</div></div>
+<p class="text-secondary small">Candidates for redeployment or retirement. Retired and currently checked-out assets are excluded.</p>
+<div class="card">
+  {% call tables.data_table(["Asset", "Category", "Location", "Status", "Last checked out"], empty="No idle assets.") %}
   {% for r in rows %}
   <tr><td><a href="{{ url_for('main.asset_detail', asset_id=r.asset.id) }}">{{ r.asset.asset_tag }}</a> {{ r.asset.name }}</td>
     <td>{{ r.asset.category.name if r.asset.category else '' }}</td><td>{{ r.asset.location.name if r.asset.location else '' }}</td>
-    <td>{{ m.status_badge(r.asset) }}</td><td class="small">{{ r.last|dt if r.last else 'Never' }}</td></tr>
-  {% else %}<tr><td colspan="5" class="empty">No idle assets.</td></tr>{% endfor %}
-  </tbody>
-</table></div>
+    <td>{{ ui.status_badge(r.asset) }}</td><td class="small">{{ r.last|dt if r.last else 'Never' }}</td></tr>
+  {% endfor %}
+  {% endcall %}
+</div>
 {% endblock %}

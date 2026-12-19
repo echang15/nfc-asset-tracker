@@ -1,30 +1,33 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Asset utilization{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Asset utilization</h1><div class="actions">{{ m.csv_link('reports.utilization') }}</div></div>
-<form class="filters" method="get">
-  {{ m.date_filters(start, end) }}
-  <label>Category <select name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name }}</option>{% endfor %}</select></label>
-  <label>Sort by <select name="sort">{% for v, l in [('pct','Utilization'),('checkouts','Checkouts'),('users','Distinct users'),('tag','Asset tag')] %}<option value="{{ v }}" {{ 'selected' if sort == v }}>{{ l }}</option>{% endfor %}</select></label>
-  <button class="btn" type="submit">Apply</button>
-</form>
-<p class="muted small">Utilization = share of the period the asset was checked out. Retired assets are excluded.</p>
-<div class="table-wrap"><table>
-  <thead><tr><th>Asset</th><th>Category</th><th class="num">Checkouts</th><th class="num">Distinct users</th><th class="num">Time out</th><th style="width:30%">Utilization</th></tr></thead>
-  <tbody>
+{% call ui.page_header("Asset utilization") %}{{ tables.csv_link('reports.utilization') }}{% endcall %}
+<div class="card filter-card mb-3"><div class="card-body pb-0">
+  {% call forms.filter_bar(url_for('reports.utilization')) %}
+    {{ forms.date_filters(start, end) }}
+    <div class="col-auto"><label class="form-label">Category</label><select class="form-select" name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-auto"><label class="form-label">Sort by</label><select class="form-select" name="sort">{% for v, l in [('pct','Utilization'),('checkouts','Checkouts'),('users','Distinct users'),('tag','Asset tag')] %}<option value="{{ v }}" {{ 'selected' if sort == v }}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Apply</button></div>
+  {% endcall %}
+</div></div>
+<p class="text-secondary small">Utilization = share of the period the asset was checked out. Retired assets are excluded.</p>
+<div class="card">
+  {% call tables.data_table(["Asset", "Category", "Checkouts", "Distinct users", "Time out", "Utilization"], empty="No assets.") %}
   {% for r in rows %}
   <tr>
     <td><a href="{{ url_for('main.asset_detail', asset_id=r.asset.id) }}">{{ r.asset.asset_tag }}</a> {{ r.asset.name }}</td>
     <td>{{ r.asset.category.name if r.asset.category else '' }}</td>
-    <td class="num">{{ r.checkouts }}</td>
-    <td class="num">{{ r.users }}</td>
-    <td class="num">{{ r.seconds|duration if r.seconds else '—' }}</td>
-    <td><div style="display:flex;align-items:center;gap:.5rem">
-      <div style="flex:1;background:#eef1f5;border-radius:4px;height:10px"><div style="width:{{ [r.pct, 100]|min }}%;background:var(--primary);height:10px;border-radius:4px"></div></div>
-      <span class="small" style="min-width:3.5em;text-align:right">{{ r.pct }}%</span></div></td>
+    <td>{{ r.checkouts }}</td>
+    <td>{{ r.users }}</td>
+    <td>{{ r.seconds|duration if r.seconds else '—' }}</td>
+    <td style="width:30%"><div class="d-flex align-items-center gap-2">
+      <div class="progress progress-sm flex-fill"><div class="progress-bar" style="width: {{ [r.pct, 100]|min }}%" role="progressbar" aria-valuenow="{{ [r.pct, 100]|min }}" aria-valuemin="0" aria-valuemax="100"></div></div>
+      <span class="small text-end" style="min-width:3.5em">{{ r.pct }}%</span></div></td>
   </tr>
-  {% else %}<tr><td colspan="6" class="empty">No assets.</td></tr>{% endfor %}
-  </tbody>
-</table></div>
+  {% endfor %}
+  {% endcall %}
+</div>
 {% endblock %}

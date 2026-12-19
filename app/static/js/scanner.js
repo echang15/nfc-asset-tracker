@@ -176,6 +176,7 @@
     content.classList.remove("ok", "err");
     // Tabler 1.8 exposes Bootstrap as window.tabler.bootstrap, not window.bootstrap.
     const bs = window.bootstrap || (window.tabler && window.tabler.bootstrap);
+    if (!bs) { console.error("Tabler/Bootstrap JS not loaded; cannot open dialog"); return; }
     const modal = bs.Modal.getOrCreateInstance(dlg, { backdrop: "static", keyboard: false });
     modal.show();
     closeBtn.hidden = true; cancelBtn.hidden = false;

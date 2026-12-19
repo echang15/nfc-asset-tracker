@@ -4,7 +4,7 @@
 {% import "components/tables.html" as tables with context %}
 {% block title %}Transaction history{% endblock %}
 {% block content %}
-{% call ui.page_header("Transaction history", subtitle=pagination.total ~ " transactions") %}{{ tables.csv_link('reports.history') }}{% endcall %}
+{% call ui.page_header("Transaction history", subtitle=pagination.total ~ (" transaction" if pagination.total == 1 else " transactions")) %}{{ tables.csv_link('reports.history') }}{% endcall %}
 <div class="card filter-card mb-3"><div class="card-body pb-0">
   {% call forms.filter_bar(url_for('reports.history')) %}
     {{ forms.date_filters(start, end) }}

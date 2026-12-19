@@ -104,3 +104,16 @@ def test_scan_zone_icon_on_scan_page(admin_client):
 def test_scan_zone_icon_on_login_page(client):
     html = client.get("/login").get_data(as_text=True)
     assert 'class="scan-zone-icon"' in html and '<div class="icon">' not in html
+
+
+def test_scan_zone_icon_on_tag_batch_page(admin_client):
+    html = admin_client.get("/admin/tags/batch?which=all").get_data(as_text=True)
+    assert 'id="batch-zone"' in html
+    assert 'class="scan-zone-icon"' in html and '<div class="icon">' not in html
+
+
+@pytest.mark.parametrize("url", ADMIN_PAGES)
+def test_post_forms_have_csrf_token(admin_client, url):
+    html = admin_client.get(url).get_data(as_text=True)
+    for m in re.finditer(r"<form\b[^>]*\bmethod=[\"']post[\"'][^>]*>(.*?)</form>", html, re.I | re.S):
+        assert 'name="_csrf_token"' in m.group(1), f"{url}: POST form without CSRF token"

@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
 {% import "components/forms.html" as forms with context %}
-{% import "components/tables.html" as tables with context %}
 {% block title %}{{ 'Edit asset' if asset.id else 'New asset' }}{% endblock %}
 {% block content %}
 {% set f = request.form %}

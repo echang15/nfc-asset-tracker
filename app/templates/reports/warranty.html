@@ -4,7 +4,7 @@
 {% import "components/tables.html" as tables with context %}
 {% block title %}Warranty expiring{% endblock %}
 {% block content %}
-{% call ui.page_header("Warranty expiring", subtitle=rows|length ~ " assets") %}{{ tables.csv_link('reports.warranty') }}{% endcall %}
+{% call ui.page_header("Warranty expiring", subtitle=rows|length ~ (" asset" if rows|length == 1 else " assets")) %}{{ tables.csv_link('reports.warranty') }}{% endcall %}
 <div class="card filter-card mb-3"><div class="card-body pb-0">
   {% call forms.filter_bar(url_for('reports.warranty')) %}
     <div class="col-auto"><label class="form-label">Expiring within (days, includes already expired)</label><input class="form-control" type="number" name="days" min="1" value="{{ days }}"></div>

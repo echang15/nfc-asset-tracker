@@ -26,11 +26,11 @@
       place a new tag on the reader. The app writes the asset ID (e.g. <code>asset:A-00001</code>), checks it, links it to
       the asset and moves to the next one. Stick each tag on its asset as you go.</p>
     {% if not bridge %}
-    {{ ui.alert("The reader bridge hasn't been seen in the last 20 seconds. Start the app with the start script (or python run.py --pcsc) and make sure the reader is plugged in. Programming needs a PC/SC (smart-card) reader.", "warning", dismissible=False) }}
+    <div class="alert alert-warning" role="alert">The reader bridge hasn't been seen in the last 20 seconds. Start the app with the start script (or <code>python run.py --pcsc</code>) and make sure the reader is plugged in. Programming needs a PC/SC (smart-card) reader.</div>
     {% endif %}
     {% if assets %}
     <div class="scan-zone" id="batch-zone">
-      <div class="icon"><i class="ti ti-nfc" id="batch-icon"></i></div>
+      <div class="scan-zone-icon"><i class="ti ti-nfc" id="batch-icon"></i></div>
       <h2 id="batch-title">{{ assets|length }} asset{{ 's' if assets|length != 1 }} to program</h2>
       <p id="batch-msg" class="text-secondary">Uncheck any you want to skip, then press Start.</p>
       <div class="btn-list justify-content-center">

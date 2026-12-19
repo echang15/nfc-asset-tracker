@@ -44,7 +44,7 @@
             <span class="avatar avatar-sm me-2">{{ ui.icon('user') }}</span>
             <div>
               <div>{{ current_user.full_name }}</div>
-              {% if current_user.is_admin %}<span class="badge bg-blue-lt">admin</span>{% endif %}
+              {% if current_user.is_admin %}{{ ui.badge("admin", "purple") }}{% endif %}
             </div>
           </div>
           <a class="btn btn-sm btn-ghost-secondary w-100 mb-1" href="{{ url_for('auth.change_password') }}">Password</a>
@@ -77,14 +77,14 @@
 </div>
 {% endif %}
 {% if current_user.is_authenticated and current_user.is_admin %}
-<div class="modal modal-blur" id="program-dialog" tabindex="-1" role="dialog" aria-modal="true" aria-live="polite">
+<div class="modal modal-blur" id="program-dialog" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="program-dialog-title">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
       <div class="modal-status"></div>
       <div class="modal-body text-center py-4">
         <div class="mb-2" data-icon></div>
-        <h3 data-title></h3>
-        <div class="text-secondary" data-msg></div>
+        <h3 id="program-dialog-title" data-title></h3>
+        <div class="text-secondary" data-msg aria-live="polite"></div>
       </div>
       <div class="modal-footer justify-content-center">
         <button class="btn" type="button" data-cancel>Cancel</button>

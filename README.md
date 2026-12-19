@@ -238,7 +238,7 @@ tests/            pytest suite
 ## Tests
 
 ```bash
-pip install pytest
+pip install -r requirements-dev.txt
 pytest
 ```
 

@@ -36,7 +36,7 @@
 {% macro checkbox_field(label, name, checked=False, help=None) -%}
 <div class="mb-3">
   <label class="form-check">
-    <input class="form-check-input" type="checkbox" name="{{ name }}"{% if checked %} checked{% endif %}>
+    <input class="form-check-input" type="checkbox" name="{{ name }}" value="1"{% if checked %} checked{% endif %}>
     <span class="form-check-label">{{ label }}</span>
     {{ _help(help) }}
   </label>

@@ -61,3 +61,9 @@ def test_page_header_title_prints(app):
 def test_secondary_button_is_plain(app):
     html = render(app, '{% import "components/ui.html" as ui %}{{ ui.button("Import", tone="secondary") }}')
     assert 'class="btn"' in html and "btn-secondary" not in html
+
+
+def test_checkbox_field_value_and_checked(app):
+    src = '{% import "components/forms.html" as forms %}{{ forms.checkbox_field("L", "n", checked=True) }}'
+    html = render(app, src)
+    assert 'value="1"' in html and " checked" in html

@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
 {% import "components/forms.html" as forms with context %}
-{% import "components/tables.html" as tables with context %}
 {% block title %}Check out {{ asset.asset_tag }}{% endblock %}
 {% block content %}
 {% call ui.page_header("Check out " ~ asset.name, pretitle=asset.asset_tag) %}{% endcall %}

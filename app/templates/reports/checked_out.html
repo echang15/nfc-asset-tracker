@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 {% import "components/ui.html" as ui with context %}
-{% import "components/forms.html" as forms with context %}
 {% import "components/tables.html" as tables with context %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-{% call ui.page_header(title, subtitle=rows|length ~ " items") %}{{ tables.csv_link(request.endpoint) }}{% endcall %}
+{% call ui.page_header(title, subtitle=rows|length ~ (" item" if rows|length == 1 else " items")) %}{{ tables.csv_link(request.endpoint) }}{% endcall %}
 <div class="card">
   {% call tables.data_table(["Asset", "Category", "Holder", "Checked out", "Due", "Days overdue"], empty="Nothing to show.") %}
   {% for a in rows %}

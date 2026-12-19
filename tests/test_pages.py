@@ -24,4 +24,11 @@ def test_login_page_renders(client):
 @pytest.mark.parametrize("url", ["/dashboard", "/scan", "/reports/history"])
 def test_no_external_assets(admin_client, url):
     html = admin_client.get(url).get_data(as_text=True)
-    assert not re.search(r'<(link|script)[^>]+(href|src)="https?://', html)
+    assert not re.search(r"<(link|script)[^>]+(href|src)=[\"']?(https?:)?//", html)
+
+
+@pytest.mark.parametrize("path", ["vendor/tabler/tabler.min.css", "vendor/tabler/tabler.min.js",
+                                  "vendor/tabler-icons/tabler-icons.min.css",
+                                  "vendor/tabler-icons/fonts/tabler-icons.woff2"])
+def test_vendored_assets_served(client, path):
+    assert client.get(f"/static/{path}").status_code == 200

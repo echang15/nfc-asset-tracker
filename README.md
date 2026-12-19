@@ -238,9 +238,25 @@ tests/            pytest suite
 ## Tests
 
 ```bash
-pip install pytest
+pip install -r requirements-dev.txt
 pytest
 ```
+
+## Vendored UI libraries
+
+The UI libraries are copied into `app/static/vendor/` so the app works fully offline with no build step.
+
+| Package | Version | Files |
+|---|---|---|
+| `@tabler/core` | 1.8.4 | `vendor/tabler/tabler.min.css`, `tabler.min.js`, `LICENSE` |
+| `@tabler/icons-webfont` | 3.60.0 | `vendor/tabler-icons/tabler-icons.min.css`, `fonts/tabler-icons.woff2`, `LICENSE` |
+
+To update: download the tarballs (`npm pack @tabler/core@X @tabler/icons-webfont@Y`) into a scratch
+directory and extract them. Copy `dist/css/tabler.min.css` and `dist/js/tabler.min.js` from core, and
+`dist/tabler-icons.min.css`, `dist/fonts/tabler-icons.woff2` and `LICENSE` from the icons package.
+The icons CSS ships 51 split-font `@font-face` rules; replace them with a single rule pointing at
+`./fonts/tabler-icons.woff2` (the full font). Check `tabler.min.css` has no external `@import`/font URLs.
+Tabler core's tarball has no top-level LICENSE file; `vendor/tabler/LICENSE` is the standard MIT text.
 
 ## Security notes
 

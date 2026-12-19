@@ -1,23 +1,26 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Audit log{% endblock %}
 {% block content %}
-<h1>Audit log</h1>
-{% include "admin/_settings_nav.html" %}
-<form class="filters" method="get">
-  <label>Action <select name="action"><option value="">All</option>{% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == action }}>{{ a|humanize }}</option>{% endfor %}</select></label>
-  <label>Period <select name="days">{% for d, l in [(1,'Last 24h'),(7,'7 days'),(30,'30 days'),(365,'1 year'),(0,'All time')] %}<option value="{{ d }}" {{ 'selected' if d == days }}>{{ l }}</option>{% endfor %}</select></label>
-  <button class="btn" type="submit">Filter</button>
-</form>
-<div class="table-wrap"><table>
-  <thead><tr><th>When</th><th>User</th><th>Action</th><th>Object</th><th>Details</th></tr></thead>
-  <tbody>
-  {% for e in pagination.items %}
-  <tr><td class="small">{{ e.timestamp|dt }}</td><td>{{ e.user.full_name if e.user else '—' }}</td>
-    <td>{{ e.action|humanize }}</td><td class="small">{{ e.entity_type or '' }}{% if e.entity_id %} #{{ e.entity_id }}{% endif %}</td>
-    <td class="small">{{ e.details or '' }}</td></tr>
-  {% else %}<tr><td colspan="5" class="empty">No entries.</td></tr>{% endfor %}
-  </tbody>
-</table></div>
-{{ m.pager(pagination, 'admin.audit_log') }}
+{% call ui.page_header("Audit log") %}{% endcall %}
+<div class="card">
+  <div class="card-header">{% include "admin/_settings_nav.html" %}</div>
+  <div class="card-body pb-0">
+    {% call forms.filter_bar(url_for('admin.audit_log')) %}
+      <div class="col-auto"><label class="form-label">Action</label><select class="form-select" name="action"><option value="">All</option>{% for a in actions %}<option value="{{ a }}" {{ 'selected' if a == action }}>{{ a|humanize }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><label class="form-label">Period</label><select class="form-select" name="days">{% for d, l in [(1,'Last 24h'),(7,'7 days'),(30,'30 days'),(365,'1 year'),(0,'All time')] %}<option value="{{ d }}" {{ 'selected' if d == days }}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button class="btn btn-primary" type="submit">Filter</button></div>
+    {% endcall %}
+  </div>
+  {% call tables.data_table(["When", "User", "Action", "Object", "Details"], empty="No entries.") %}
+    {% for e in pagination.items %}
+    <tr><td class="small text-nowrap">{{ e.timestamp|dt }}</td><td>{{ e.user.full_name if e.user else '—' }}</td>
+      <td>{{ e.action|humanize }}</td><td class="small">{{ e.entity_type or '' }}{% if e.entity_id %} #{{ e.entity_id }}{% endif %}</td>
+      <td class="small">{{ e.details or '' }}</td></tr>
+    {% endfor %}
+  {% endcall %}
+  <div class="card-footer">{{ tables.pager(pagination, 'admin.audit_log') }}</div>
+</div>
 {% endblock %}

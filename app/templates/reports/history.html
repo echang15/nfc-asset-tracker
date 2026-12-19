@@ -1,16 +1,19 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Transaction history{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Transaction history</h1><div class="actions">{{ m.csv_link('reports.history') }}</div></div>
-<form class="filters" method="get">
-  {{ m.date_filters(start, end) }}
-  <label>User <select name="user"><option value="">All users</option>{% for u in users %}<option value="{{ u.id }}" {{ 'selected' if user_id == u.id }}>{{ u.full_name }}</option>{% endfor %}</select></label>
-  <label>Asset <input type="search" name="asset" value="{{ asset_q }}" placeholder="Tag or name"></label>
-  <label>Action <select name="action"><option value="">Both</option><option value="check_out" {{ 'selected' if action == 'check_out' }}>Check out</option><option value="check_in" {{ 'selected' if action == 'check_in' }}>Check in</option></select></label>
-  <button class="btn" type="submit">Apply</button>
-</form>
-<p class="muted small">{{ pagination.total }} transactions</p>
-{{ m.tx_table(pagination.items) }}
-{{ m.pager(pagination, 'reports.history') }}
+{% call ui.page_header("Transaction history", subtitle=pagination.total ~ (" transaction" if pagination.total == 1 else " transactions")) %}{{ tables.csv_link('reports.history') }}{% endcall %}
+<div class="card filter-card mb-3"><div class="card-body pb-0">
+  {% call forms.filter_bar(url_for('reports.history')) %}
+    {{ forms.date_filters(start, end) }}
+    <div class="col-auto"><label class="form-label">User</label><select class="form-select" name="user"><option value="">All users</option>{% for u in users %}<option value="{{ u.id }}" {{ 'selected' if user_id == u.id }}>{{ u.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-auto"><label class="form-label">Asset</label><input class="form-control" type="search" name="asset" value="{{ asset_q }}" placeholder="Tag or name"></div>
+    <div class="col-auto"><label class="form-label">Action</label><select class="form-select" name="action"><option value="">Both</option><option value="check_out" {{ 'selected' if action == 'check_out' }}>Check out</option><option value="check_in" {{ 'selected' if action == 'check_in' }}>Check in</option></select></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Apply</button></div>
+  {% endcall %}
+</div></div>
+<div class="card">{{ tables.tx_table(pagination.items) }}</div>
+{{ tables.pager(pagination, 'reports.history') }}
 {% endblock %}

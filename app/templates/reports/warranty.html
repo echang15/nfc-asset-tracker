@@ -1,21 +1,24 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Warranty expiring{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Warranty expiring <span class="muted">({{ rows|length }})</span></h1><div class="actions">{{ m.csv_link('reports.warranty') }}</div></div>
-<form class="filters" method="get">
-  <label>Expiring within <input type="number" name="days" min="1" value="{{ days }}" style="min-width:90px"></label><span style="align-self:center">days (includes already expired)</span>
-  <button class="btn" type="submit">Apply</button>
-</form>
-<div class="table-wrap"><table>
-  <thead><tr><th>Asset</th><th>Manufacturer</th><th>Serial</th><th>Warranty expires</th><th>Status</th></tr></thead>
-  <tbody>
+{% call ui.page_header("Warranty expiring", subtitle=rows|length ~ (" asset" if rows|length == 1 else " assets")) %}{{ tables.csv_link('reports.warranty') }}{% endcall %}
+<div class="card filter-card mb-3"><div class="card-body pb-0">
+  {% call forms.filter_bar(url_for('reports.warranty')) %}
+    <div class="col-auto"><label class="form-label">Expiring within (days, includes already expired)</label><input class="form-control" type="number" name="days" min="1" value="{{ days }}"></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Apply</button></div>
+  {% endcall %}
+</div></div>
+<div class="card">
+  {% call tables.data_table(["Asset", "Manufacturer", "Serial", "Warranty expires", "Status"], empty="No warranties expiring in this window.") %}
   {% for a in rows %}
-  <tr class="{{ 'overdue' if a.warranty_expires < today }}"><td><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a> {{ a.name }}</td>
-    <td>{{ a.manufacturer or '' }}</td><td class="mono small">{{ a.serial_number or '' }}</td>
-    <td>{{ a.warranty_expires }}{% if a.warranty_expires < today %} <span class="badge overdue">Expired</span>{% endif %}</td>
-    <td>{{ m.status_badge(a) }}</td></tr>
-  {% else %}<tr><td colspan="5" class="empty">No warranties expiring in this window.</td></tr>{% endfor %}
-  </tbody>
-</table></div>
+  <tr><td><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a> {{ a.name }}</td>
+    <td>{{ a.manufacturer or '' }}</td><td class="font-monospace small">{{ a.serial_number or '' }}</td>
+    <td>{{ a.warranty_expires }}{% if a.warranty_expires < today %} {{ ui.badge("Expired", "red") }}{% endif %}</td>
+    <td>{{ ui.status_badge(a) }}</td></tr>
+  {% endfor %}
+  {% endcall %}
+</div>
 {% endblock %}

@@ -1,0 +1,61 @@
+{% macro _label(label, name, required) -%}
+<label class="form-label{% if required %} required{% endif %}" for="{{ name }}">{{ label }}</label>
+{%- endmacro %}
+
+{% macro _help(help) -%}
+{% if help %}<small class="form-hint">{{ help }}</small>{% endif %}
+{%- endmacro %}
+
+{% macro field(label, name, value="", type="text", help=None, required=False, placeholder=None, attrs="") -%}
+<div class="mb-3">
+  {{ _label(label, name, required) }}
+  <input class="form-control" type="{{ type }}" id="{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if required %} required{% endif %} {{ attrs|safe }}>
+  {{ _help(help) }}
+</div>
+{%- endmacro %}
+
+{% macro select_field(label, name, options, selected=None, help=None, blank=None) -%}
+<div class="mb-3">
+  {{ _label(label, name, False) }}
+  <select class="form-select" id="{{ name }}" name="{{ name }}">
+    {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for v, l in options %}<option value="{{ v }}"{% if selected is not none and v|string == selected|string %} selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  {{ _help(help) }}
+</div>
+{%- endmacro %}
+
+{% macro textarea_field(label, name, value="", rows=3, help=None) -%}
+<div class="mb-3">
+  {{ _label(label, name, False) }}
+  <textarea class="form-control" id="{{ name }}" name="{{ name }}" rows="{{ rows }}">{{ value if value is not none else '' }}</textarea>
+  {{ _help(help) }}
+</div>
+{%- endmacro %}
+
+{% macro checkbox_field(label, name, checked=False, help=None) -%}
+<div class="mb-3">
+  <label class="form-check">
+    <input class="form-check-input" type="checkbox" name="{{ name }}" value="1"{% if checked %} checked{% endif %}>
+    <span class="form-check-label">{{ label }}</span>
+    {{ _help(help) }}
+  </label>
+</div>
+{%- endmacro %}
+
+{% macro filter_bar(action) -%}
+<form method="get" action="{{ action }}" class="row g-2 align-items-end mb-3">
+  {{ caller() }}
+</form>
+{%- endmacro %}
+
+{% macro date_filters(start, end) -%}
+<div class="col-auto">
+  <label class="form-label">From</label>
+  <input class="form-control" type="date" name="start" value="{{ start }}">
+</div>
+<div class="col-auto">
+  <label class="form-label">To</label>
+  <input class="form-control" type="date" name="end" value="{{ end }}">
+</div>
+{%- endmacro %}

@@ -1,20 +1,20 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% set single_page = true %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/forms.html" as forms with context %}
 {% block title %}First-time setup{% endblock %}
 {% block content %}
-<div class="auth-wrap">
-  <h1>Welcome 👋</h1>
-  <p class="muted">Create the first administrator account. You can add more users and assets afterwards.</p>
-  <div class="card">
-    <form method="post" class="stacked">
-      {{ m.csrf() }}
-      <label>Full name</label><input type="text" name="full_name" required>
-      <label>Username</label><input type="text" name="username" required>
-      <label>Email <span class="help">(optional)</span></label><input type="email" name="email">
-      <label>Password <span class="help">(min. 8 characters)</span></label><input type="password" name="password" required minlength="8">
-      <label>Confirm password</label><input type="password" name="confirm" required minlength="8">
-      <p><button class="btn primary" type="submit" style="width:100%">Create administrator</button></p>
+<h2 class="text-center">Welcome</h2>
+<p class="text-secondary text-center">Create the first administrator account. You can add more users and assets afterwards.</p>
+{% call ui.card() %}
+    <form method="post">
+      {{ ui.csrf() }}
+      {{ forms.field("Full name", "full_name", required=True) }}
+      {{ forms.field("Username", "username", required=True) }}
+      {{ forms.field("Email", "email", type="email", help="(optional)") }}
+      {{ forms.field("Password", "password", type="password", required=True, help="(min. 8 characters)", attrs='minlength="8"') }}
+      {{ forms.field("Confirm password", "confirm", type="password", required=True, attrs='minlength="8"') }}
+      <div class="form-footer">{{ ui.button("Create administrator", type="submit", attrs='style="width:100%"') }}</div>
     </form>
-  </div>
-</div>
+{% endcall %}
 {% endblock %}

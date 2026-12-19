@@ -1,45 +1,57 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
 {% block title %}Scan{% endblock %}
 {% block content %}
-<div class="scan-layout">
-  <div>
+{{ ui.page_header("Scan station", "Check items out and in with the NFC reader") }}
+<div class="row row-cards">
+  <div class="col-lg-8">
     <div class="card">
-      <div class="mode-switch" role="radiogroup" aria-label="Scan mode">
-        <label><input type="radio" name="mode" value="auto" checked><span>Auto (toggle)</span></label>
-        <label><input type="radio" name="mode" value="out"><span>Check out only</span></label>
-        <label><input type="radio" name="mode" value="in"><span>Check in only</span></label>
+      <div class="card-body">
+        <div class="btn-group w-100 mb-3" role="group" aria-label="Scan mode">
+          <input type="radio" class="btn-check" name="mode" id="mode-auto" value="auto" autocomplete="off" checked>
+          <label class="btn btn-outline-primary" for="mode-auto">Auto (toggle)</label>
+          <input type="radio" class="btn-check" name="mode" id="mode-out" value="out" autocomplete="off">
+          <label class="btn btn-outline-primary" for="mode-out">Check out only</label>
+          <input type="radio" class="btn-check" name="mode" id="mode-in" value="in" autocomplete="off">
+          <label class="btn btn-outline-primary" for="mode-in">Check in only</label>
+        </div>
+        <div class="scan-zone ready" id="scan-zone">
+          <div class="scan-zone-icon">{{ ui.icon('nfc') }}</div>
+          <h2>Scan an asset tag</h2>
+          <p class="text-secondary">Hold the item's NFC tag against the reader to check it
+            <strong id="mode-text">out or in</strong> as <strong>{{ current_user.full_name }}</strong>.</p>
+          <form id="scan-form" autocomplete="off">
+            <input type="text" class="form-control form-control-lg" id="scan-input" placeholder="Waiting for tag… (or type a UID and press Enter)" autofocus>
+          </form>
+        </div>
+        <div class="scan-result" id="scan-result" role="status" aria-live="assertive"></div>
+        <p class="idle-note">
+          {% if idle_seconds %}For shared stations you will be signed out automatically after {{ idle_seconds }} seconds of inactivity.{% endif %}
+          Someone else can take over by scanning their badge.
+        </p>
       </div>
-      <div class="scan-zone ready" id="scan-zone">
-        <div class="icon">📶</div>
-        <h2>Scan an asset tag</h2>
-        <p class="muted">Hold the item's NFC tag against the reader to check it
-          <strong id="mode-text">out or in</strong> as <strong>{{ current_user.full_name }}</strong>.</p>
-        <form id="scan-form" autocomplete="off">
-          <input type="text" id="scan-input" placeholder="Waiting for tag… (or type a UID and press Enter)" autofocus>
-        </form>
-      </div>
-      <div class="scan-result" id="scan-result" role="status" aria-live="assertive"></div>
-      <p class="idle-note">
-        {% if idle_seconds %}For shared stations you will be signed out automatically after {{ idle_seconds }} seconds of inactivity.{% endif %}
-        Someone else can take over by scanning their badge.
-      </p>
     </div>
   </div>
-  <div>
-    <div class="card">
-      <h3>Items you have ({{ mine|length }})</h3>
-      <ul class="scan-log" id="mine">
-        {% for a in mine %}
-        <li><strong>{{ a.name }}</strong> <span class="muted small">{{ a.asset_tag }}</span><br>
-          <span class="small">{% if a.due_at %}Due {{ a.due_at|dt }}{% else %}No due date{% endif %}</span>
-          {% if a.is_overdue %}<span class="badge overdue">Overdue</span>{% endif %}</li>
-        {% else %}<li class="muted">Nothing checked out.</li>{% endfor %}
-      </ul>
-    </div>
-    <div class="card">
-      <h3>This session</h3>
-      <ul class="scan-log" id="scan-log"><li class="muted" id="log-empty">No scans yet.</li></ul>
+  <div class="col-lg-4">
+    <div class="row row-cards">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Items you have ({{ mine|length }})</h3></div>
+          <ul class="list-group list-group-flush scan-log" id="mine">
+            {% for a in mine %}
+            <li class="list-group-item"><strong>{{ a.name }}</strong> <span class="text-secondary small">{{ a.asset_tag }}</span><br>
+              <span class="small">{% if a.due_at %}Due {{ a.due_at|dt }}{% else %}No due date{% endif %}</span>
+              {% if a.is_overdue %}{{ ui.badge("Overdue", "red") }}{% endif %}</li>
+            {% else %}<li class="list-group-item text-secondary">Nothing checked out.</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">This session</h3></div>
+          <ul class="list-group list-group-flush scan-log" id="scan-log"><li class="list-group-item text-secondary" id="log-empty">No scans yet.</li></ul>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -71,18 +83,19 @@
     let html = escapeHtml(data.message);
     if (data.result === "unknown" && isAdmin) {
       if (data.asset_id) {
-        html += ` <a class="btn small primary" href="${editUrl.replace("0", data.asset_id)}?uid=${encodeURIComponent(data.uid)}">Link tag to ${escapeHtml(data.asset_tag)}</a>`;
+        html += ` <a class="btn btn-primary btn-sm ms-2" href="${editUrl.replace("0", data.asset_id)}?uid=${encodeURIComponent(data.uid)}">Link tag to ${escapeHtml(data.asset_tag)}</a>`;
       } else {
         const tag = data.asset_tag ? `&asset_tag=${encodeURIComponent(data.asset_tag)}` : "";
-        html += ` <a class="btn small primary" href="${registerUrl}?uid=${encodeURIComponent(data.uid)}${tag}">Register this tag</a>`;
+        html += ` <a class="btn btn-primary btn-sm ms-2" href="${registerUrl}?uid=${encodeURIComponent(data.uid)}${tag}">Register this tag</a>`;
       }
     }
     result.innerHTML = html;
     document.getElementById("log-empty")?.remove();
     const li = document.createElement("li");
+    li.className = "list-group-item";
     const time = new Date().toLocaleTimeString();
     const label = { checked_out: "OUT", checked_in: "IN", badge: "BADGE", unknown: "?", error: "ERR" }[data.result] || "";
-    li.innerHTML = `<span class="time">${time}</span><span class="badge ${data.result === "checked_out" ? "check_out" : data.result === "checked_in" ? "check_in" : "lost"}">${label}</span> ${escapeHtml(data.asset ? data.asset.name + " (" + data.asset.asset_tag + ")" : data.uid)}`;
+    li.innerHTML = `<span class="time">${time}</span><span class="badge ${data.result === "checked_out" ? "bg-blue-lt" : data.result === "checked_in" ? "bg-green-lt" : "bg-red-lt"} me-1">${label}</span> ${escapeHtml(data.asset ? data.asset.name + " (" + data.asset.asset_tag + ")" : data.uid)}`;
     log.prepend(li);
   }
 
@@ -123,8 +136,8 @@
     if (fresh) {
       const cur = document.getElementById("mine");
       cur.innerHTML = fresh.innerHTML;
-      cur.closest(".card").querySelector("h3").textContent =
-        doc.getElementById("mine").closest(".card").querySelector("h3").textContent;
+      cur.closest(".card").querySelector(".card-title").textContent =
+        doc.getElementById("mine").closest(".card").querySelector(".card-title").textContent;
     }
   }
 

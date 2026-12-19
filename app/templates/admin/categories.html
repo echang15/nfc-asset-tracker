@@ -1,36 +1,45 @@
 {% extends "base.html" %}
-{% import "_macros.html" as m with context %}
+{% import "components/ui.html" as ui with context %}
+{% import "components/tables.html" as tables with context %}
 {% block title %}Categories{% endblock %}
 {% block content %}
-<h1>Categories</h1>
-{% include "admin/_settings_nav.html" %}
-<div class="card">
-  <p class="muted small">A category's loan period overrides the global default loan period (Settings → General). Leave empty to use the default; 0 means no due date.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Name</th><th>Loan period (days)</th><th class="num">Assets</th><th></th></tr></thead>
-    <tbody>
-    {% for c in items %}
-    <tr>
-      <td colspan="2">
-        <form method="post" class="input-group">{{ m.csrf() }}
-          <input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="action" value="update">
-          <input type="text" name="name" value="{{ c.name }}" required>
-          <input type="number" name="default_loan_days" min="0" value="{{ c.default_loan_days if c.default_loan_days is not none else '' }}" placeholder="default" style="max-width:120px">
-          <button class="btn small" type="submit">Save</button>
-        </form>
-      </td>
-      <td class="num">{{ c.assets|length }}</td>
-      <td>{% if not c.assets %}<form method="post" onsubmit="return confirm('Delete category?')">{{ m.csrf() }}<input type="hidden" name="id" value="{{ c.id }}"><button class="btn small danger" name="action" value="delete">Delete</button></form>{% endif %}</td>
-    </tr>
-    {% endfor %}
-    </tbody>
-  </table></div>
-  <h3>Add category</h3>
-  <form method="post" class="input-group" style="max-width:560px">{{ m.csrf() }}
-    <input type="hidden" name="action" value="create">
-    <input type="text" name="name" placeholder="e.g. Laptop" required>
-    <input type="number" name="default_loan_days" min="0" placeholder="Loan days" style="max-width:120px">
-    <button class="btn primary" type="submit">Add</button>
-  </form>
+{% call ui.page_header("Categories") %}{% endcall %}
+<div class="row row-cards">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Add category</h3></div>
+      <form method="post">
+        <div class="card-body">
+          {{ ui.csrf() }}
+          <input type="hidden" name="action" value="create">
+          <div class="mb-3"><label class="form-label required" for="new_name">Name</label><input class="form-control" type="text" id="new_name" name="name" placeholder="e.g. Laptop" required></div>
+          <div class="mb-3"><label class="form-label" for="new_days">Loan days</label><input class="form-control" type="number" id="new_days" name="default_loan_days" min="0" placeholder="Loan days"></div>
+          <p class="text-secondary small mb-0">A category's loan period overrides the global default loan period (Settings → General). Leave empty to use the default; 0 means no due date.</p>
+        </div>
+        <div class="card-footer"><button class="btn btn-primary" type="submit">Add</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">{% include "admin/_settings_nav.html" %}</div>
+      {% call tables.data_table(["Name", "Loan period (days)", "Assets", ""]) %}
+        {% for c in items %}
+        <tr>
+          <td colspan="2">
+            <form method="post" class="row g-2">{{ ui.csrf() }}
+              <input type="hidden" name="id" value="{{ c.id }}"><input type="hidden" name="action" value="update">
+              <div class="col"><input class="form-control" type="text" name="name" value="{{ c.name }}" required></div>
+              <div class="col-auto"><input class="form-control" type="number" name="default_loan_days" min="0" value="{{ c.default_loan_days if c.default_loan_days is not none else '' }}" placeholder="default" style="max-width:120px"></div>
+              <div class="col-auto"><button class="btn btn-sm btn-primary" type="submit">Save</button></div>
+            </form>
+          </td>
+          <td>{{ c.assets|length }}</td>
+          <td>{% if not c.assets %}<form method="post" onsubmit="return confirm('Delete category?')">{{ ui.csrf() }}<input type="hidden" name="id" value="{{ c.id }}"><button class="btn btn-sm btn-outline-danger" name="action" value="delete">Delete</button></form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      {% endcall %}
+    </div>
+  </div>
 </div>
 {% endblock %}

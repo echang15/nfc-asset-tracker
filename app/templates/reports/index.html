@@ -1,11 +1,22 @@
 {% extends "base.html" %}
+{% import "components/ui.html" as ui with context %}
 {% block title %}Reports{% endblock %}
+{% set icons = {"reports.checked_out": "arrow-right-circle", "reports.overdue": "alert-triangle", "reports.history": "history", "reports.utilization": "chart-bar", "reports.user_activity": "users", "reports.inventory": "box", "reports.idle": "zzz", "reports.warranty": "shield-check"} %}
 {% block content %}
-<h1>Reports</h1>
-<div class="stats" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr))">
+{% call ui.page_header("Reports", subtitle="Every report can be exported to CSV (opens in Excel / Google Sheets) or printed.") %}{% endcall %}
+<div class="row row-cards">
   {% for ep, title, desc in reports %}
-  <a class="stat" href="{{ url_for(ep) }}"><div style="font-weight:700;font-size:1.05rem">{{ title }}</div><div class="label">{{ desc }}</div></a>
+  <div class="col-md-6 col-lg-4">
+    <a class="card card-link card-link-pop" href="{{ url_for(ep) }}">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <span class="avatar bg-primary-lt text-primary me-3">{{ ui.icon(icons.get(ep, 'file-text')) }}</span>
+          <h3 class="card-title m-0">{{ title }}</h3>
+        </div>
+        <div class="text-secondary">{{ desc }}</div>
+      </div>
+    </a>
+  </div>
   {% endfor %}
 </div>
-<p class="muted small">Every report can be exported to CSV (opens in Excel / Google Sheets) or printed.</p>
 {% endblock %}

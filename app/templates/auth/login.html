@@ -10,7 +10,7 @@
       {{ ui.csrf() }}
       <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
       <div class="scan-zone ready text-center" style="padding:1.5rem">
-        <div class="icon">{{ ui.icon('nfc', 'display-4') }}</div>
+        <div class="scan-zone-icon">{{ ui.icon('nfc') }}</div>
         <h2>Tap your badge</h2>
         <p class="text-secondary small">Hold your ID badge against the NFC reader.</p>
         <input class="form-control" type="password" name="badge_uid" id="badge_uid" autocomplete="off" placeholder="Waiting for badge…" autofocus>

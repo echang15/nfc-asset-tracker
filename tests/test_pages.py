@@ -93,3 +93,14 @@ def test_old_macros_removed():
     import pathlib
     root = pathlib.Path(__file__).resolve().parent.parent
     assert not (root / "app/templates/_macros.html").exists()
+
+
+def test_scan_zone_icon_on_scan_page(admin_client):
+    # Tabler sizes `.icon` to ~20px, which made the large NFC glyph overlap the heading.
+    html = admin_client.get("/scan").get_data(as_text=True)
+    assert 'class="scan-zone-icon"' in html and '<div class="icon">' not in html
+
+
+def test_scan_zone_icon_on_login_page(client):
+    html = client.get("/login").get_data(as_text=True)
+    assert 'class="scan-zone-icon"' in html and '<div class="icon">' not in html

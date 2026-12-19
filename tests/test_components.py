@@ -50,3 +50,14 @@ def test_stat_card_and_link(app):
 def test_tx_table_empty(app):
     html = render(app, '{% import "components/tables.html" as t %}{{ t.tx_table([]) }}')
     assert "No activity yet." in html
+
+
+def test_page_header_title_prints(app):
+    # Only the actions are hidden in print; the title must stay visible.
+    html = render(app, '{% import "components/ui.html" as ui %}{{ ui.page_header("Report") }}')
+    assert '<div class="page-header">' in html
+
+
+def test_secondary_button_is_plain(app):
+    html = render(app, '{% import "components/ui.html" as ui %}{{ ui.button("Import", tone="secondary") }}')
+    assert 'class="btn"' in html and "btn-secondary" not in html

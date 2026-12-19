@@ -34,7 +34,7 @@
   {% call tables.data_table(["Tag", "Name", "Category", "Location", "Status", "Holder / due", "NFC"], empty="No assets found.") %}
     {% for a in pagination.items %}
     <tr>
-      <td><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a></td>
+      <td class="text-nowrap"><a href="{{ url_for('main.asset_detail', asset_id=a.id) }}">{{ a.asset_tag }}</a></td>
       <td>{{ a.name }}<div class="text-secondary small">{{ a.serial_number or '' }}</div></td>
       <td>{{ a.category.name if a.category else '' }}</td>
       <td>{{ a.location.name if a.location else '' }}</td>

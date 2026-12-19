@@ -170,11 +170,13 @@
     const closeBtn = dlg.querySelector("[data-close]");
     const cancelBtn = dlg.querySelector("[data-cancel]");
     title.textContent = `Program NFC tag for ${label}`;
-    icon.textContent = "\uD83D\uDCF6";
+    icon.innerHTML = '<i class="ti ti-nfc text-primary"></i>';
     msg.innerHTML = "Preparing\u2026";
     const content = dlg.querySelector(".modal-content");
     content.classList.remove("ok", "err");
-    const modal = bootstrap.Modal.getOrCreateInstance(dlg, { backdrop: "static", keyboard: false });
+    // Tabler 1.8 exposes Bootstrap as window.tabler.bootstrap, not window.bootstrap.
+    const bs = window.bootstrap || (window.tabler && window.tabler.bootstrap);
+    const modal = bs.Modal.getOrCreateInstance(dlg, { backdrop: "static", keyboard: false });
     modal.show();
     closeBtn.hidden = true; cancelBtn.hidden = false;
     const p = programTag(kind, id, (job) => {
@@ -195,13 +197,13 @@
     p.then((job) => {
       cancelBtn.hidden = true; closeBtn.hidden = false;
       if (job.status === "done") {
-        beep(true); icon.textContent = "\u2705"; content.classList.add("ok");
+        beep(true); icon.innerHTML = '<i class="ti ti-circle-check text-green"></i>'; content.classList.add("ok");
         msg.textContent = job.message + " You can remove the tag.";
         closeBtn.onclick = () => window.location.reload();
       } else if (job.status === "cancelled") {
         finish();
       } else {
-        beep(false); icon.textContent = "\u26A0\uFE0F"; content.classList.add("err");
+        beep(false); icon.innerHTML = '<i class="ti ti-alert-triangle text-red"></i>'; content.classList.add("err");
         msg.textContent = job.message || "Programming failed.";
         closeBtn.onclick = finish;
       }

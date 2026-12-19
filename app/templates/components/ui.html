@@ -25,7 +25,7 @@
 {%- endmacro %}
 
 {% macro page_header(title, subtitle=None, pretitle=None) -%}
-<div class="page-header d-print-none">
+<div class="page-header">
   <div class="row align-items-center">
     <div class="col">
       {% if pretitle %}<div class="page-pretitle">{{ pretitle }}</div>{% endif %}
@@ -65,7 +65,7 @@
 {%- endmacro %}
 
 {% macro button(label, icon=None, tone="primary", href=None, type="button", size=None, attrs="") -%}
-{%- set cls = "btn btn-ghost-secondary" if tone == "ghost" else "btn btn-" ~ tone -%}
+{%- set cls = "btn btn-ghost-secondary" if tone == "ghost" else ("btn" if tone in (None, "secondary") else "btn btn-" ~ tone) -%}
 {%- if size %}{% set cls = cls ~ " btn-" ~ size %}{% endif -%}
 {%- if href -%}
 <a class="{{ cls }}" href="{{ href }}" {{ attrs|safe }}>{% if icon %}<i class="ti ti-{{ icon }} icon"></i>{% endif %}{{ label }}</a>

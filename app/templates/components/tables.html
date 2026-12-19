@@ -1,0 +1,55 @@
+{% import "components/ui.html" as ui %}
+
+{% macro data_table(headers, empty=None) -%}
+{%- set rows = caller() -%}
+<div class="table-responsive"><table class="table table-vcenter card-table">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {%- if rows|trim == "" and empty -%}
+  <tr><td colspan="{{ headers|length }}">{{ ui.empty_state(empty) }}</td></tr>
+  {%- else -%}{{ rows }}{%- endif -%}
+  </tbody>
+</table></div>
+{%- endmacro %}
+
+{% macro pager(pagination, endpoint) -%}
+{% if pagination.pages > 1 %}
+<div class="d-flex align-items-center mt-3">
+  {% set args = request.args.to_dict() %}
+  <p class="m-0 text-secondary">Page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} total)</p>
+  <ul class="pagination m-0 ms-auto">
+    {% if pagination.has_prev %}{% set _ = args.update(page=pagination.prev_num) %}<li class="page-item"><a class="page-link" href="{{ url_for(endpoint, **args) }}">&larr; Prev</a></li>{% endif %}
+    {% if pagination.has_next %}{% set _ = args.update(page=pagination.next_num) %}<li class="page-item"><a class="page-link" href="{{ url_for(endpoint, **args) }}">Next &rarr;</a></li>{% endif %}
+  </ul>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro csv_link(endpoint) -%}
+{% set args = request.args.to_dict() %}{% set _ = args.update(format='csv') %}
+<a class="btn" href="{{ url_for(endpoint, **args) }}">Export CSV</a>
+<button class="btn" type="button" onclick="window.print()">Print</button>
+{%- endmacro %}
+
+{% macro tx_table(transactions, show_user=True, show_asset=True, compact=False) -%}
+{% if transactions %}
+<div class="table-responsive"><table class="table table-vcenter card-table">
+  <thead><tr><th>When</th><th>Action</th>{% if show_asset %}<th>Asset</th>{% endif %}{% if show_user %}<th>User</th>{% endif %}{% if not compact %}<th>By</th><th>Due</th><th>Notes</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for t in transactions %}
+  <tr>
+    <td class="text-nowrap small">{{ t.timestamp|dt }}</td>
+    <td>{{ ui.action_badge(t) }}{% if t.method == 'manual' %} <span class="text-secondary small">manual</span>{% endif %}</td>
+    {% if show_asset %}<td><a href="{{ url_for('main.asset_detail', asset_id=t.asset.id) }}">{{ t.asset.asset_tag }}</a> <span class="text-secondary small">{{ t.asset.name }}</span></td>{% endif %}
+    {% if show_user %}<td>{{ t.user.full_name }}</td>{% endif %}
+    {% if not compact %}
+    <td class="small">{{ t.performed_by.full_name if t.performed_by and t.performed_by.id != t.user.id else '' }}</td>
+    <td class="small">{{ t.due_at|dt if t.due_at else '' }}</td>
+    <td class="small">{{ t.notes or '' }}</td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="text-secondary">No activity yet.</p>{% endif %}
+{%- endmacro %}

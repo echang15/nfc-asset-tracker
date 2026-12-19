@@ -1,0 +1,91 @@
+{% set STATUS_TONES = {"available": "green", "checked_out": "blue", "maintenance": "yellow", "lost": "red", "retired": "secondary"} %}
+{% set ACTION_TONES = {"check_out": "blue", "check_in": "green"} %}
+
+{% macro csrf() %}<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro icon(name, cls="") -%}
+<i class="ti ti-{{ name }} {{ cls }}"></i>
+{%- endmacro %}
+
+{% macro badge(text, tone="secondary", outline=False) -%}
+{%- if outline -%}
+<span class="badge badge-outline text-{{ tone }}">{{ text }}</span>
+{%- else -%}
+<span class="badge bg-{{ tone }}-lt">{{ text }}</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro status_badge(asset) -%}
+{{ badge(asset.status|humanize, STATUS_TONES.get(asset.status, "secondary"), outline=(asset.status == "lost")) }}
+{%- if asset.is_overdue %} {{ badge("Overdue", "red") }}{% endif %}
+{%- endmacro %}
+
+{% macro action_badge(tx) -%}
+{{ badge(tx.action|humanize, ACTION_TONES.get(tx.action, "secondary")) }}
+{%- endmacro %}
+
+{% macro page_header(title, subtitle=None, pretitle=None) -%}
+<div class="page-header d-print-none">
+  <div class="row align-items-center">
+    <div class="col">
+      {% if pretitle %}<div class="page-pretitle">{{ pretitle }}</div>{% endif %}
+      <h2 class="page-title">{{ title }}</h2>
+      {% if subtitle %}<div class="text-secondary mt-1">{{ subtitle }}</div>{% endif %}
+    </div>
+    {% if caller is defined %}<div class="col-auto ms-auto d-print-none"><div class="btn-list">{{ caller() }}</div></div>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro card(title=None, footer=None, body=True) -%}
+<div class="card">
+  {% if title %}<div class="card-header"><h3 class="card-title">{{ title }}</h3></div>{% endif %}
+  {% if body %}<div class="card-body">{{ caller() }}</div>{% else %}{{ caller() }}{% endif %}
+  {% if footer %}<div class="card-footer">{{ footer }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro stat(label, value, icon, tone="primary", href=None) -%}
+{%- set inner %}
+  <div class="card-body">
+    <div class="row align-items-center">
+      <div class="col-auto"><span class="bg-{{ tone }}-lt text-{{ tone }} avatar"><i class="ti ti-{{ icon }}"></i></span></div>
+      <div class="col">
+        <div class="font-weight-medium">{{ value }}</div>
+        <div class="text-secondary">{{ label }}</div>
+      </div>
+    </div>
+  </div>
+{%- endset -%}
+{%- if href -%}
+<a class="card card-sm card-link" href="{{ href }}">{{ inner }}</a>
+{%- else -%}
+<div class="card card-sm">{{ inner }}</div>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro button(label, icon=None, tone="primary", href=None, type="button", size=None, attrs="") -%}
+{%- set cls = "btn btn-ghost-secondary" if tone == "ghost" else "btn btn-" ~ tone -%}
+{%- if size %}{% set cls = cls ~ " btn-" ~ size %}{% endif -%}
+{%- if href -%}
+<a class="{{ cls }}" href="{{ href }}" {{ attrs|safe }}>{% if icon %}<i class="ti ti-{{ icon }} icon"></i>{% endif %}{{ label }}</a>
+{%- else -%}
+<button class="{{ cls }}" type="{{ type }}" {{ attrs|safe }}>{% if icon %}<i class="ti ti-{{ icon }} icon"></i>{% endif %}{{ label }}</button>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro empty_state(title, text=None, icon="mood-empty", action=None) -%}
+<div class="empty">
+  <div class="empty-icon"><i class="ti ti-{{ icon }}"></i></div>
+  <p class="empty-title">{{ title }}</p>
+  {% if text %}<p class="empty-subtitle text-secondary">{{ text }}</p>{% endif %}
+  {% if action %}<div class="empty-action"><a class="btn btn-primary" href="{{ action[1] }}">{{ action[0] }}</a></div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro alert(text, tone="info", dismissible=True) -%}
+<div class="alert alert-{{ tone }}{% if dismissible %} alert-dismissible{% endif %}" role="alert">
+  {{ text }}
+  {% if dismissible %}<a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>{% endif %}
+</div>
+{%- endmacro %}

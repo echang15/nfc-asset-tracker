@@ -55,3 +55,11 @@ def test_program_modal_hooks(admin_client):
     html = admin_client.get("/dashboard").get_data(as_text=True)
     for hook in ['id="program-dialog"', "data-icon", "data-title", "data-msg", "data-cancel", "data-close"]:
         assert hook in html
+
+
+def test_scan_page_structure(alice_client):
+    html = alice_client.get("/scan").get_data(as_text=True)
+    assert 'id="scan-input"' in html and "autofocus" in html
+    assert "btn-group" in html  # mode switch as segmented control
+    for id_ in ["scan-zone", "scan-result", "scan-log", "mine", "mode-text", "log-empty", "scan-form"]:
+        assert f'id="{id_}"' in html

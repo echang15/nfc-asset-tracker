@@ -1,5 +1,7 @@
 # NFC Asset Tracker
 
+**[Try the interactive demo](https://echang15.github.io/nfc-asset-tracker/)**: a simulation that runs in your browser, with made-up data.
+
 A self-hosted web app for checking assets (laptops, tablets, cameras, tools…) in
 and out by tapping NFC tags on a USB reader attached to a laptop. Administrators
 manage users, assets and settings, and run reports.

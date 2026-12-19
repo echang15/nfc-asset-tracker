@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFC Equipment Tracker: interactive demo</title>
+  <meta name="description" content="Try an easy-to-read equipment tracker for senior living staff: tap a tag to borrow or return a wheelchair, walker or tablet.">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#try">Skip to the demo</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <p class="eyebrow">Interactive demo</p>
+    <h1>Equipment tracking that staff can read at a glance</h1>
+    <p class="intro">Caregivers tap an NFC tag to borrow or return a wheelchair, walker, lift or tablet.
+      The screen answers in huge, plain words, so nobody has to squint or guess.</p>
+    <p class="cta"><a class="btn primary large" href="#try">Try it now</a>
+      <a class="btn large ghost" href="https://github.com/echang15/nfc-asset-tracker">Get the code</a></p>
+    <p class="note">This page is a simulation with made-up people and equipment. Nothing you do here is saved.</p>
+  </div>
+</header>
+
+<main id="try" class="wrap demo-section" tabindex="-1">
+  <section class="guide" aria-labelledby="guide-title">
+    <div class="guide-head">
+      <h2 id="guide-title">Try this</h2>
+      <button class="btn small" type="button" id="reset-demo">Start over</button>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-step="badge">Tap a <strong>staff badge</strong> to sign in</li>
+      <li data-step="borrow">Tap something <strong>Available</strong> to borrow it</li>
+      <li data-step="return">Tap the <strong>same tag again</strong> to return it</li>
+      <li data-step="problem">Try the <strong>shower chair</strong> or the <strong>unknown tag</strong></li>
+      <li data-step="display">Change <strong>Text size</strong> or <strong>contrast</strong> in the top bar</li>
+      <li data-step="admin">Sign in as <strong>Maria</strong> and open <strong>Overview</strong></li>
+    </ol>
+  </section>
+
+  <div class="stage">
+    <div class="device" id="device" aria-label="Demo of the equipment tracker screen">
+      <div class="screen" id="screen"></div>
+      <div class="scan-overlay" id="scan-overlay" role="alertdialog" aria-modal="false" aria-labelledby="ov-title" aria-describedby="ov-msg">
+        <div class="ov-box">
+          <div data-icon></div>
+          <p class="ov-title" id="ov-title"></p>
+          <p class="ov-item" data-item></p>
+          <p class="ov-msg" id="ov-msg"></p>
+          <div class="ov-actions" data-actions></div>
+          <p class="ov-hint">Tap anywhere to continue</p>
+        </div>
+        <div class="ov-progress" data-progress></div>
+      </div>
+      <div class="idle-warning" id="idle-warning" role="alert" hidden>
+        <span>Signing out in <span class="count" data-count></span></span>
+        <button class="btn primary large" type="button" data-stay>I'm still here</button>
+      </div>
+    </div>
+
+    <aside class="tray" aria-labelledby="tray-title">
+      <div class="reader" id="reader" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/><path d="M21 4a11.5 11.5 0 0 1 0 16"/></svg>
+        <span>NFC reader</span>
+      </div>
+      <h2 id="tray-title" class="tray-title">Click a tag to tap it on the reader</h2>
+      <p class="tray-label">Staff badges</p>
+      <div class="tags" id="badge-tags"></div>
+      <p class="tray-label">Equipment tags</p>
+      <div class="tags" id="equipment-tags"></div>
+      <p class="muted small" style="margin:.9rem 0 0">Each tag is a button, so the keyboard works too.</p>
+    </aside>
+  </div>
+</main>
+
+<section class="wrap features" aria-labelledby="features-title">
+  <h2 id="features-title">Built for busy care staff</h2>
+  <div class="feature-grid">
+    <div class="card">
+      <h3>Answers you can read across the room</h3>
+      <p>After every tap the whole screen turns blue for <em>Borrowed</em>, green for <em>Returned</em> or red for a problem, with the item's name in very large type and a sound.</p>
+    </div>
+    <div class="card">
+      <h3>Text size and high contrast</h3>
+      <p>Large 18px text to start with, three text sizes, and a high-contrast mode on every page. Each computer remembers its own setting.</p>
+    </div>
+    <div class="card">
+      <h3>Plain words, not jargon</h3>
+      <p><em>Borrow</em> and <em>Return</em>, <em>Being repaired</em>, <em>Late</em>. Error messages say what to do next. Statuses always show an icon and a word, not colour alone.</p>
+    </div>
+    <div class="card">
+      <h3>Big, forgiving buttons</h3>
+      <p>Everything you can press is at least 48 pixels tall, which helps with gloves or less steady hands. Shared screens show a countdown before signing out.</p>
+    </div>
+    <div class="card">
+      <h3>Runs on one laptop</h3>
+      <p>Python and a small local database. No internet, no subscription, no build step. Plug in a USB NFC reader and go.</p>
+    </div>
+    <div class="card">
+      <h3>Reports managers actually use</h3>
+      <p>"Who has what right now?", "What is late?", "What hasn't been used lately?" Print any report or open it in Excel.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>All names, equipment and activity on this page are made up for the demo. Nothing you do here is saved.</p>
+    <p><a href="https://github.com/echang15/nfc-asset-tracker">Source code and setup instructions on GitHub</a></p>
+  </div>
+</footer>
+
+<script src="demo.js"></script>
+</body>
+</html>
